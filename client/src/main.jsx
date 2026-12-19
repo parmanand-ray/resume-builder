@@ -1,3 +1,4 @@
+// App ka entry point — Router aur Redux store yahin wrap hote hain.
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";

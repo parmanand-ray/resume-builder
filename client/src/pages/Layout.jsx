@@ -1,26 +1,20 @@
-import React from "react";
+// /app ke andar ke pages ka layout — login nahi hai to Login page dikhao.
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import { useSelector } from "react-redux";
-import Loader from "../components/Loader";
+import AppNavbar from "../components/layout/AppNavbar";
+import Loader from "../components/ui/Loader";
 import Login from "./Login";
 
 const Layout = () => {
   const { user, loading } = useSelector((state) => state.auth);
 
-  if (loading) {
-    return <Loader />;
-  }
+  if (loading) return <Loader label="Checking your session..." />;
+  if (!user) return <Login />;
+
   return (
-    <div>
-      {user ? (
-        <div className="min-h-screen bg-gray-50">
-          <Navbar />
-          <Outlet />
-        </div>
-      ) : (
-        <Login />
-      )}
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <AppNavbar />
+      <Outlet />
     </div>
   );
 };

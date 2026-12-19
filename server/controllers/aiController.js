@@ -1,157 +1,131 @@
-//controllet for enhancing a resume profile summery using ai
-//Path : /api/ai/enhance-pro-sum
+// AI controllers — resume summary/description improve karna aur PDF resume import karna.
+// AI key configured na ho to friendly 503 milta hai (crash nahi).
 import ai from "../configs/ai.js";
+import env from "../configs/env.js";
 import Resume from "../models/Resume.js";
+import { sanitizeResumeData } from "../utils/resumeSanitizer.js";
+import { parseResumeText } from "../utils/heuristicParser.js";
 
-export const enhanceProfessionalSummary = async (req, res) => {
-  try {
-    const { userContent } = req.body;
-    if (!userContent) {
-      return res.status(400).json({ message: "Please provide user content" });
-    }
-    const response = await ai.chat.completions.create({
-      model: process.env.OPENAI_MODEL,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are an expert in resume writing. Your task is to enhance the professional summary of a resume. The summary should be 1-2 sentences also highlighting key skills, experience, and career objectives. Make it compelling and ATS-friendly. and only return text no options or anything else.",
-        },
-        {
-          role: "user",
-          content: userContent,
-        },
-      ],
-    });
-    const enhancedContent = response.choices[0].message.content;
-    res.status(200).json({ enhancedContent });
-  } catch (error) {
-    if (error.status === 503) {
-      return res.status(503).json({
-        message:
-          "AI service is temporarily unavailable. Please try again in a few moments.",
-      });
-    }
-    console.log(error);
-    res.status(500).json({ message: "Server error", error: error.message });
+const notConfigured = (res) =>
+  res.status(503).json({
+    message: "AI features abhi configured nahi hain (OPENAI_API_KEY missing).",
+    code: "AI_NOT_CONFIGURED",
+  });
+
+// AI provider ke errors ko user-friendly message me badlo
+const aiError = (res, error, next) => {
+  if (error?.status === 429) return res.status(429).json({ message: "AI provider busy hai — thodi der baad try karo." });
+  if (error?.status === 401 || error?.status === 403) {
+    console.error("[ai] API key invalid/unauthorized:", error.message);
+    return res.status(502).json({ message: "AI provider ne request reject ki (API key check karo)." });
   }
+  if (error?.status >= 500 || error?.name === "APIConnectionError" || error?.name === "APIConnectionTimeoutError") {
+    return res.status(503).json({ message: "AI service abhi available nahi hai, thodi der baad try karo." });
+  }
+  next(error);
 };
-//controller for enhancing a resume job description using ai
-//Path : /api/ai/enhance-job-desc
 
-export const enhanceJobDescription = async (req, res) => {
+const readContent = (req) => String(req.body?.userContent || "").trim().slice(0, 4000);
+
+// Model ka output saaf karo (quotes / markdown hatao)
+const tidy = (text = "") => text.trim().replace(/^["'`]+|["'`]+$/g, "").replace(/\*\*/g, "").trim();
+
+const complete = async (system, user) => {
+  const response = await ai.chat.completions.create({
+    model: env.ai.model,
+    temperature: 0.6,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  });
+  return tidy(response.choices?.[0]?.message?.content || "");
+};
+
+// POST /api/ai/enhance-pro-sum
+export const enhanceProfessionalSummary = async (req, res, next) => {
+  if (!ai) return notConfigured(res);
+  const userContent = readContent(req);
+  if (!userContent) return res.status(400).json({ message: "Pehle kuch summary likho, phir AI improve karega" });
   try {
-    const { userContent } = req.body;
-    if (!userContent) {
-      return res.status(400).json({ message: "Please provide user content" });
-    }
-    const response = await ai.chat.completions.create({
-      model: process.env.OPENAI_MODEL,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are an expert in resume writing. Your task is to enhance the job description of a resume. The job description should be only in 1-2 sentence also highlighting key responsibilities and achievements. Use action verbs and quantifiable results where possible. Make it ATS-friendly. and only return text no options or anything else.",
-        },
-        {
-          role: "user",
-          content: userContent,
-        },
-      ],
-    });
-    const enhancedContent = response.choices[0].message.content;
-
-    res.status(200).json({ enhancedContent });
+    const enhancedContent = await complete(
+      "You are an expert resume writer. Rewrite the professional summary in 2-3 concise sentences (max 70 words), highlighting key skills, experience and career goals. Make it ATS-friendly, first-person implied (no 'I'). Return only the summary text, no options or commentary.",
+      userContent,
+    );
+    res.json({ enhancedContent });
   } catch (error) {
-    res.status(500).json({ message: "Server error", error: error.message });
+    aiError(res, error, next);
   }
 };
 
-//controller for uploading a resume file and extracting its content using ai
-//Path : /api/ai/upload-resume
-export const uploadResume = async (req, res) => {
+// POST /api/ai/enhance-job-desc — experience ya project description ko bullets me improve karo
+export const enhanceJobDescription = async (req, res, next) => {
+  if (!ai) return notConfigured(res);
+  const userContent = readContent(req);
+  if (!userContent) return res.status(400).json({ message: "Pehle description likho, phir AI improve karega" });
   try {
-    const { resumeText, title } = req.body;
-    const userId = req.userId;
-
-    if (!resumeText) {
-      return res.status(400).json({ message: "Missing required fields" });
-    }
-
-    const systemPrompt =
-      "You are an expert AI Agent to extract data from resume.";
-
-    const userPrompt = `extract data from this resume: ${resumeText} Provide data in the following JSON format with no additional text before or after:
-        {
-         professional_summary: {
-              type: String,
-              default: "",
-            },
-            skills: [{ type: String }],
-            personal_info: {
-              image: { type: String, default: "" },
-              full_name: { type: String, default: "" },
-              profession: { type: String, default: "" },
-              email: { type: String, default: "" },
-              phone: { type: String, default: "" },
-              linkedin: { type: String, default: "" },
-              location: { type: String, default: "" },
-              website: { type: String, default: "" },
-            },
-            experience: [
-              {
-                company: { type: String },
-                position: { type: String },
-                start_date: { type: String },
-                end_date: { type: String },
-                description: { type: String },
-                is_current: { type: Boolean },
-              },
-            ],
-            projects: [
-              {
-                name: { type: String },
-                description: { type: String },
-                type: { type: String },
-              },
-            ],
-            education: [
-              {
-                institution: { type: String },
-                degree: { type: String },
-                field: { type: String },
-                graduation_date: { type: String },
-                gpa: { type: String },
-              },
-            ],
-        }`;
-
-    const response = await ai.chat.completions.create({
-      model: process.env.OPENAI_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        {
-          role: "user",
-          content: userPrompt,
-        },
-      ],
-      response_format: {
-        type: "json_object",
-      },
-    });
-
-    const extractedData = response.choices[0].message.content;
-    const parsedData = JSON.parse(extractedData);
-    const newResume = await Resume.create({ userId, title, ...parsedData });
-    res.json({ resumeId: newResume._id });
+    const enhancedContent = await complete(
+      "You are an expert resume writer. Rewrite the given description as 2-4 strong resume bullet points, one per line, without bullet symbols. Start each with an action verb, include measurable impact where plausible (do not invent specific fake numbers if none are given — use qualitative impact instead), keep each under 25 words, ATS-friendly. Return only the lines.",
+      userContent,
+    );
+    res.json({ enhancedContent });
   } catch (error) {
-    if (error.status === 503) {
-      return res.status(503).json({
-        message:
-          "AI service is temporarily unavailable. Please try again in a few moments.",
-      });
+    aiError(res, error, next);
+  }
+};
+
+// POST /api/ai/upload-resume — PDF ka text aata hai, usse naya resume banta hai.
+// AI ho to AI se structured data, warna heuristic parser se basic data.
+export const uploadResume = async (req, res, next) => {
+  try {
+    const resumeText = String(req.body?.resumeText || "").slice(0, 20000);
+    const title = String(req.body?.title || "").trim().slice(0, 100) || "Imported Resume";
+    if (resumeText.trim().length < 30) {
+      return res.status(400).json({ message: "PDF se text nahi nikla — scanned image PDF ho sakta hai." });
     }
 
-    res.status(500).json({ message: "Server error", error: error.message });
+    let parsed;
+    let method = "ai";
+    if (ai) {
+      try {
+        const response = await ai.chat.completions.create({
+          model: env.ai.model,
+          messages: [
+            { role: "system", content: "You extract structured data from resumes. Reply with JSON only." },
+            {
+              role: "user",
+              content: `Extract data from this resume text and return a JSON object with exactly these keys:
+{"professional_summary": string, "skills": string[], "personal_info": {"full_name": string, "profession": string, "email": string, "phone": string, "linkedin": string, "location": string, "website": string}, "experience": [{"company": string, "position": string, "start_date": "YYYY-MM", "end_date": "YYYY-MM", "description": string, "is_current": boolean}], "projects": [{"name": string, "type": string, "description": string, "link": string}], "education": [{"institution": string, "degree": string, "field": string, "graduation_date": "YYYY-MM", "gpa": string}]}
+Use "" for unknown values. Resume text:
+${resumeText}`,
+            },
+          ],
+          response_format: { type: "json_object" },
+        });
+        parsed = JSON.parse(response.choices?.[0]?.message?.content || "{}");
+      } catch (error) {
+        // AI fail ho to bhi user ka import na ruke — heuristic pe fallback
+        console.warn("[ai] upload-resume AI parse fail, heuristic use kar rahe hain:", error.message);
+        parsed = parseResumeText(resumeText);
+        method = "basic";
+      }
+    } else {
+      parsed = parseResumeText(resumeText);
+      method = "basic";
+    }
+
+    // AI output pe bharosa nahi — whitelist se guzaro
+    const data = sanitizeResumeData(parsed);
+    const newResume = await Resume.create({ ...data, userId: req.userId, title, public: false });
+    res.status(201).json({
+      resumeId: newResume._id,
+      method,
+      message:
+        method === "ai"
+          ? "Resume import ho gaya!"
+          : "Basic import ho gaya (AI configured nahi hai) — baaki details check karke bhar lo.",
+    });
+  } catch (error) {
+    next(error);
   }
 };

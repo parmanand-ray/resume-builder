@@ -1,201 +1,151 @@
-import { Lock, Mail, User2Icon } from "lucide-react";
-import React from "react";
-import Banner from "../components/home/Banner";
-import { useSearchParams } from "react-router-dom";
+// Login / Register page — ek hi form, "state" se mode badalta hai (?state=login | register).
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { login } from "../app/features/authSlice";
 import toast from "react-hot-toast";
-import api from "../configs/api";
+import { CheckCircle2, Eye, EyeOff, Lock, Mail, User2 } from "lucide-react";
+import { login } from "../app/features/authSlice";
+import api, { errorMessage } from "../configs/api";
+import Logo from "../components/ui/Logo";
+import ThemeToggle from "../components/ui/ThemeToggle";
+import { Spinner } from "../components/ui/Loader";
+import { ScaledResume } from "../components/resume/ResumePreview";
+import { SAMPLE_RESUME } from "../lib/constants";
+
+const Field = ({ icon: Icon, label, id, children }) => (
+  <div>
+    <label htmlFor={id} className="label">
+      {label}
+    </label>
+    <div className="relative">
+      <Icon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+      {children}
+    </div>
+  </div>
+);
 
 const Login = () => {
-  const [searchParams] = useSearchParams();
-  const urlState = searchParams.get("state");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const state = searchParams.get("state") === "register" ? "register" : "login";
   const dispatch = useDispatch();
 
-  const [state, setState] = React.useState(urlState || "login");
+  const [formData, setFormData] = useState({ name: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = React.useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const isRegister = state === "register";
 
-  const [loading, setLoading] = React.useState(false);
+  const switchMode = () => setSearchParams({ state: isRegister ? "login" : "register" }, { replace: true });
+
+  const handleChange = (e) => setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
-
+    // Client side basic validation — server bhi validate karta hai
+    if (isRegister && formData.password.length < 8) {
+      return toast.error("Password kam se kam 8 characters ka rakho");
+    }
     setLoading(true);
-
     try {
-      const { data } = await api.post(`/api/users/${state}`, formData);
-
-      dispatch(login(data));
-      localStorage.setItem("token", data.token);
-
+      const payload = isRegister ? formData : { email: formData.email, password: formData.password };
+      const { data } = await api.post(`/api/users/${state}`, payload);
+      dispatch(login(data)); // token localStorage me bhi save hota hai
       toast.success(data.message);
     } catch (error) {
-      toast.error(error?.response?.data?.message || error.message);
+      toast.error(errorMessage(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
   return (
-    <>
-      <Banner />
-
-      <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-green-50 via-white to-green-100">
-        {/* LEFT SECTION */}
-        <div className="hidden lg:flex w-1/2 items-center justify-center p-12">
-          <div className="max-w-lg space-y-6">
-            <h1 className="text-5xl font-bold text-gray-900 leading-tight">
-              Build a Resume That{" "}
-              <span className="text-green-600">Gets You Hired</span>
-            </h1>
-
-            <p className="text-gray-600 text-lg">
-              Create ATS-friendly resumes in minutes with modern templates and
-              smart suggestions.
-            </p>
-
-            <div className="space-y-3 text-gray-700">
-              <p>✔ Professional Templates</p>
-              <p>✔ Instant PDF Download</p>
-              <p>✔ ATS Optimized Format</p>
-            </div>
-          </div>
+    <div className="grid min-h-screen bg-white lg:grid-cols-2 dark:bg-slate-950">
+      {/* ---------- Form side ---------- */}
+      <div className="flex flex-col px-5 py-6 sm:px-10">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <ThemeToggle />
         </div>
 
-        {/* RIGHT FORM SECTION */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8">
-          <div className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-gray-200 shadow-xl rounded-3xl p-6 sm:p-10">
-            {/* TITLE */}
-            <h1 className="text-2xl sm:text-3xl font-bold text-center text-gray-900">
-              {state === "login" ? "Welcome Back" : "Create Account"}
-            </h1>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+          <h1 className="text-3xl font-extrabold tracking-tight">{isRegister ? "Create your account" : "Welcome back"}</h1>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            {isRegister ? "Free account banao aur apna pehla ATS-ready resume shuru karo." : "Login karke apne resumes pe kaam continue karo."}
+          </p>
 
-            <p className="text-center text-gray-500 text-sm mt-2">
-              {state === "login"
-                ? "Login to continue your journey"
-                : "Sign up and start building resumes"}
-            </p>
-
-            {/* FORM */}
-            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-              {/* NAME */}
-              {state !== "login" && (
-                <div className="flex items-center gap-3 px-4 h-12 rounded-xl border border-gray-300 bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition">
-                  <User2Icon size={18} className="text-green-600" />
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Full Name"
-                    className="w-full h-full bg-transparent outline-none border-0 ring-0 focus:ring-0 focus:outline-none"
-                    value={formData.name}
-                    onChange={handleChange}
-                    disabled={loading}
-                    required
-                  />
-                </div>
-              )}
-
-              {/* EMAIL */}
-              <div className="flex items-center gap-3 px-4 h-12 rounded-xl border border-gray-300 bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition">
-                <Mail size={18} className="text-green-600" />
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Email Address"
-                  className="w-full h-full bg-transparent outline-none border-0 ring-0 focus:ring-0 focus:outline-none"
-                  value={formData.email}
-                  onChange={handleChange}
-                  disabled={loading}
-                  required
-                />
-              </div>
-
-              {/* PASSWORD */}
-              <div className="flex items-center gap-3 px-4 h-12 rounded-xl border border-gray-300 bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition">
-                <Lock size={18} className="text-green-600" />
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  className="w-full h-full bg-transparent outline-none border-0 ring-0 focus:ring-0 focus:outline-none"
-                  value={formData.password}
-                  onChange={handleChange}
-                  disabled={loading}
-                  required
-                />
-              </div>
-
-              {/* BUTTON */}
-              <button
-                type="submit"
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate={false}>
+            {isRegister && (
+              <Field icon={User2} label="Full name" id="name">
+                <input id="name" name="name" type="text" autoComplete="name" placeholder="Aarav Sharma" className="input pl-10" value={formData.name} onChange={handleChange} disabled={loading} required maxLength={60} />
+              </Field>
+            )}
+            <Field icon={Mail} label="Email" id="email">
+              <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" className="input pl-10" value={formData.email} onChange={handleChange} disabled={loading} required />
+            </Field>
+            <Field icon={Lock} label="Password" id="password">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                placeholder={isRegister ? "At least 8 characters" : "••••••••"}
+                className="input pr-11 pl-10"
+                value={formData.password}
+                onChange={handleChange}
                 disabled={loading}
-                className={`w-full h-12 rounded-xl text-white font-medium transition flex items-center justify-center gap-2
-                ${
-                  loading
-                    ? "bg-green-300 cursor-not-allowed"
-                    : "bg-green-600 hover:bg-green-700"
-                }`}
-              >
-                {loading ? (
-                  <>
-                    <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24">
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="white"
-                        strokeWidth="4"
-                        className="opacity-25"
-                        fill="none"
-                      />
-                      <path
-                        fill="white"
-                        className="opacity-75"
-                        d="M4 12a8 8 0 018-8v8H4z"
-                      />
-                    </svg>
-                    {state === "login"
-                      ? "Logging in..."
-                      : "Creating account..."}
-                  </>
-                ) : state === "login" ? (
-                  "Login"
-                ) : (
-                  "Sign Up"
-                )}
+                required
+                minLength={isRegister ? 8 : undefined}
+              />
+              <button type="button" onClick={() => setShowPassword((v) => !v)} className="icon-btn absolute top-1/2 right-0.5 -translate-y-1/2" aria-label={showPassword ? "Hide password" : "Show password"}>
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
-            </form>
+            </Field>
 
-            {/* SWITCH */}
-            <p
-              onClick={() =>
-                !loading &&
-                setState((prev) => (prev === "login" ? "register" : "login"))
-              }
-              className={`text-center text-sm mt-6 text-gray-500 ${
-                loading ? "pointer-events-none opacity-50" : "cursor-pointer"
-              }`}
-            >
-              {state === "login"
-                ? "Don't have an account?"
-                : "Already have an account?"}{" "}
-              <span className="text-green-600 font-medium">Click here</span>
-            </p>
+            {/* Forgot password link — sirf login mode me */}
+            {!isRegister && (
+              <div className="-mt-1 flex justify-end">
+                <Link to="/forgot-password" className="inline-flex min-h-10 items-center text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                  Forgot password?
+                </Link>
+              </div>
+            )}
+
+            <button type="submit" disabled={loading} className="btn btn-primary w-full py-3">
+              {loading && <Spinner />}
+              {loading ? (isRegister ? "Creating account..." : "Logging in...") : isRegister ? "Create account" : "Log in"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            {isRegister ? "Already have an account?" : "Don't have an account?"}{" "}
+            <button type="button" onClick={switchMode} disabled={loading} className="inline-flex min-h-10 items-center font-semibold text-brand-600 hover:underline dark:text-brand-400">
+              {isRegister ? "Log in" : "Sign up free"}
+            </button>
+          </p>
+        </div>
+      </div>
+
+      {/* ---------- Brand side (desktop only) ---------- */}
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-teal-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative">
+          <h2 className="max-w-md text-4xl leading-tight font-extrabold tracking-tight">Build a resume that gets you hired.</h2>
+          <ul className="mt-6 space-y-3 text-brand-50">
+            {["6 professional, ATS-friendly templates", "Live preview with page-break markers", "Keyword checker against any job description"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <CheckCircle2 className="size-5 text-brand-200" /> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative mx-auto mt-10 w-full max-w-sm -rotate-2 overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/20">
+          <div className="pointer-events-none max-h-80 overflow-hidden" aria-hidden="true">
+            <ScaledResume data={{ ...SAMPLE_RESUME, template: "executive", accent_color: "#0F766E" }} />
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

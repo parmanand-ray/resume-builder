@@ -1,4 +1,11 @@
+// Resume model — ek user ke multiple resumes ho sakte hain (userId se linked).
 import mongoose from "mongoose";
+
+// Ye constants client ke saath match hone chahiye
+export const TEMPLATES = ["classic", "modern", "minimal", "minimal-image", "executive", "ats"];
+export const SECTIONS = ["summary", "experience", "projects", "education", "skills"];
+
+const str = (max) => ({ type: String, default: "", trim: true, maxlength: max });
 
 const resumeSchema = new mongoose.Schema(
   {
@@ -6,67 +13,71 @@ const resumeSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      index: true,
     },
-    title: {
-      type: String,
-      default: "Untitled Resume",
-    },
-    public: {
-      type: Boolean,
-      default: false,
-    },
-    template: {
-      type: String,
-      default: "classic",
-    },
+    title: { type: String, default: "Untitled Resume", trim: true, maxlength: 100 },
+    // public = true ho tabhi /view/:id share link kaam karega
+    public: { type: Boolean, default: false },
+    template: { type: String, enum: TEMPLATES, default: "classic" },
     accent_color: {
       type: String,
-      default: "#3B82F6",
+      default: "#0F766E",
+      match: [/^#[0-9a-fA-F]{6}$/, "Accent color #RRGGBB format me hona chahiye"],
     },
-    professional_summary: {
-      type: String,
-      default: "",
+    // Sections kis order me resume pe dikhein (user drag/arrow se badal sakta hai)
+    section_order: {
+      type: [{ type: String, enum: SECTIONS }],
+      default: () => [...SECTIONS],
     },
-    skills: [{ type: String }],
+    professional_summary: str(2000),
+    skills: [{ type: String, trim: true, maxlength: 60 }],
     personal_info: {
-      image: { type: String, default: "" },
-      full_name: { type: String, default: "" },
-      profession: { type: String, default: "" },
-      email: { type: String, default: "" },
-      phone: { type: String, default: "" },
-      linkedin: { type: String, default: "" },
-      location: { type: String, default: "" },
-      website: { type: String, default: "" },
+      image: str(500),
+      full_name: str(100),
+      profession: str(100),
+      email: str(254),
+      phone: str(40),
+      linkedin: str(300),
+      location: str(120),
+      website: str(300),
     },
     experience: [
       {
-        company: { type: String },
-        position: { type: String },
-        start_date: { type: String },
-        end_date: { type: String },
-        description: { type: String },
-        is_current: { type: Boolean },
+        company: str(120),
+        position: str(120),
+        start_date: str(20),
+        end_date: str(20),
+        description: str(3000),
+        is_current: { type: Boolean, default: false },
       },
     ],
     projects: [
       {
-        name: { type: String },
-        description: { type: String },
-        type: { type: String },
+        name: str(120),
+        description: str(2000),
+        type: str(120),
+        link: str(300),
       },
     ],
     education: [
       {
-        institution: { type: String },
-        degree: { type: String },
-        field: { type: String },
-        graduation_date: { type: String },
-        gpa: { type: String },
+        institution: str(160),
+        degree: str(120),
+        field: str(120),
+        graduation_date: str(20),
+        gpa: str(20),
       },
     ],
   },
   { timestamps: true, minimize: false },
 );
+
+resumeSchema.set("toJSON", {
+  transform: (doc, ret) => {
+    delete ret.__v;
+    return ret;
+  },
+});
 
 const Resume = mongoose.model("Resume", resumeSchema);
 

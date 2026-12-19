@@ -1,20 +1,161 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
-
+/* ProResume AI — global styles + design tokens.
+   Tailwind v4: @theme me brand colors/fonts, @layer components me reusable classes. */
 @import "tailwindcss";
-* {
-  font-family: "Outfit", sans-serif;
+
+/* "dark" class <html> pe lagne se dark: variants chalte hain (manual toggle ke liye) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-resume: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+
+  /* Brand = emerald (ProResume ki green identity ko modern touch) */
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+  --color-brand-950: #022c22;
 }
 
 @layer base {
-  button {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    /* Mobile pe kabhi horizontal scroll na aaye */
+    overflow-x: hidden;
+  }
+  button,
+  [role="button"] {
     @apply cursor-pointer;
   }
-  input:not([type="checkbox"]) {
-    @apply outline-none border border-gray-300 rounded-lg 
-         focus:ring focus:ring-blue-500 focus:border-blue-500;
+  button:disabled {
+    @apply cursor-not-allowed;
   }
-  textarea {
-    @apply outline-none border border-gray-300 rounded-lg resize-none
-         focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+  /* Keyboard users ke liye saaf focus ring */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-xs lg:min-h-8;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 dark:bg-brand-500 dark:text-slate-950 dark:hover:bg-brand-400;
+  }
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+  }
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700;
+  }
+  .btn-ai {
+    @apply border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20;
+  }
+  .icon-btn {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+  }
+
+  .label {
+    @apply mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-400;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400 dark:disabled:bg-slate-800;
+  }
+  textarea.input {
+    @apply resize-y leading-relaxed;
+  }
+  /* type="month" ka calendar icon dark mode me dikhe */
+  .dark input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+  }
+
+  .section-title {
+    @apply text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white;
+  }
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.2em] text-brand-600 uppercase dark:text-brand-400;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Resume templates hamesha print-friendly white paper rahenge (dark mode ka asar nahi) */
+.resume-page {
+  font-family: var(--font-resume);
+  color-scheme: light;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- Print / Save as PDF ----------
+   Print ke liye resume ki ek alag (bina scale wali) copy body ke direct child
+   #resume-print me portal se render hoti hai. Print me sirf wahi dikhti hai. */
+#resume-print {
+  display: none;
+}
+@page {
+  size: A4;
+  margin: 10mm 0;
+}
+@page :first {
+  margin-top: 0;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    margin: 0 !important;
+  }
+  body > *:not(#resume-print) {
+    display: none !important;
+  }
+  #resume-print {
+    display: block !important;
+    width: 210mm;
+  }
+  /* Page 1 ki usable height (297mm - 10mm bottom margin) — warna khaali 2nd page ban jaata hai */
+  #resume-print .resume-page,
+  #resume-print .resume-page > div {
+    min-height: 286mm !important;
+  }
+  /* Ek entry (job/degree) do pages me na kate */
+  .resume-entry {
+    break-inside: avoid;
+  }
+  .resume-page h2 {
+    break-after: avoid;
   }
 }

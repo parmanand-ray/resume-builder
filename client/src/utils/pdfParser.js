@@ -1,22 +1,22 @@
+// PDF se text nikaalna (browser me hi, pdf.js se) — server pe file upload nahi hoti.
 import * as pdfjsLib from "pdfjs-dist";
-import { GlobalWorkerOptions } from "pdfjs-dist";
-import workerSrc from "pdfjs-dist/build/pdf.worker?url";
+import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-GlobalWorkerOptions.workerSrc = workerSrc;
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
 
 export const extractTextFromPDF = async (file) => {
   const arrayBuffer = await file.arrayBuffer();
-
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
-  let text = "";
-
-  for (let i = 1; i <= pdf.numPages; i++) {
+  const pages = [];
+  // Max 5 pages — resume isse lamba nahi hota
+  for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-
-    text += content.items.map((item) => item.str).join(" ");
+    // hasEOL wale items ke baad newline, taaki sections alag pehchaan me aayein
+    pages.push(content.items.map((item) => item.str + (item.hasEOL ? "\n" : " ")).join(""));
   }
-
+  const text = pages.join("\n").trim();
+  if (text.length < 30) throw new Error("Is PDF me text nahi mila (shayad scanned image hai)");
   return text;
 };

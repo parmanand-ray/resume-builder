@@ -1,3 +1,4 @@
+// Auth state: logged-in user, token aur initial loading flag.
 import { createSlice } from "@reduxjs/toolkit";
 
 const authSlice = createSlice({
@@ -5,15 +6,16 @@ const authSlice = createSlice({
   initialState: {
     token: null,
     user: null,
-    loading: true,
+    loading: true, // app start pe token verify hone tak true
   },
   reducers: {
     login: (state, action) => {
       state.token = action.payload.token;
       state.user = action.payload.user;
+      localStorage.setItem("token", action.payload.token);
     },
     logout: (state) => {
-      state.token = "";
+      state.token = null;
       state.user = null;
       localStorage.removeItem("token");
     },

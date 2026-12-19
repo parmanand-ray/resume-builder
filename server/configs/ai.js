@@ -1,10 +1,10 @@
+// OpenAI SDK client — kisi bhi OpenAI-compatible API ke saath chalta hai.
+// Key na ho to client banaya hi nahi jaata (null), controllers friendly error dete hain.
 import OpenAI from "openai";
-import dotenv from "dotenv";
-dotenv.config();
+import env from "./env.js";
 
-const ai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_BASE_URL,
-});
+const ai = env.aiEnabled
+  ? new OpenAI({ apiKey: env.ai.apiKey, baseURL: env.ai.baseURL, timeout: 30000, maxRetries: 1 })
+  : null;
 
 export default ai;

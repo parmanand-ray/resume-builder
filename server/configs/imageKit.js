@@ -1,9 +1,9 @@
+// ImageKit client — sirf tab banta hai jab IMAGEKIT_PRIVATE_KEY set ho.
 import ImageKit from "@imagekit/nodejs";
-import dotenv from "dotenv";
+import env from "./env.js";
 
-dotenv.config();
-const imageKit = new ImageKit({
-  privateKey: process.env.IMAGEKIT_PRIVATE_KEY, // This is the default and can be omitted
-});
+const imageKit = env.imageUploadEnabled
+  ? new ImageKit({ privateKey: env.imageKitPrivateKey })
+  : null;
 
 export default imageKit;

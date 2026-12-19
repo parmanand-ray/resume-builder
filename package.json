@@ -1,0 +1,15 @@
+{
+  "name": "proresume-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ProResume AI — ATS resume builder (React + Express + MongoDB). Root scripts ek hi Render service me poora app build/start karte hain.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client"
+  }
+}
