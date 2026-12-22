@@ -27,7 +27,7 @@ export const resetPasswordEmail = (name, url) => ({
       <tr><td style="font-size:20px;font-weight:800">ProResume <span style="color:#059669">AI</span></td></tr>
       <tr><td style="padding-top:20px;font-size:15px;line-height:1.6">Hi ${name.replace(/[<>&"]/g, "")},<br/>We received a request to reset your password. Click the button below to choose a new one. This link is valid for <b>30 minutes</b> and can be used once.</td></tr>
       <tr><td style="padding:28px 0"><a href="${url}" style="background:#059669;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;display:inline-block">Reset password</a></td></tr>
-      <tr><td style="font-size:12px;color:#64748b;line-height:1.6">Button kaam na kare to ye link browser me open karo:<br/><a href="${url}" style="color:#059669;word-break:break-all">${url}</a><br/><br/>If you didn't request this, just ignore this email — your password won't change.</td></tr>
+      <tr><td style="font-size:12px;color:#64748b;line-height:1.6">If the button doesn't work, open this link in your browser:<br/><a href="${url}" style="color:#059669;word-break:break-all">${url}</a><br/><br/>If you didn't request this, just ignore this email — your password won't change.</td></tr>
     </table>
   </td></tr></table></body></html>`,
 });

@@ -17,6 +17,6 @@ export const extractTextFromPDF = async (file) => {
     pages.push(content.items.map((item) => item.str + (item.hasEOL ? "\n" : " ")).join(""));
   }
   const text = pages.join("\n").trim();
-  if (text.length < 30) throw new Error("Is PDF me text nahi mila (shayad scanned image hai)");
+  if (text.length < 30) throw new Error("No text found in this PDF (it may be a scanned image)");
   return text;
 };

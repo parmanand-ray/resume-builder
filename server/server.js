@@ -35,7 +35,7 @@ app.use(
       if (env.corsOrigins.includes(o) || (!env.isProd && devOrigin.test(o))) return cb(null, true);
       // CLIENT_URL set hi nahi hai to (purane deploy jaisa) sab allow — par warning ke saath
       if (env.corsOrigins.length === 0) return cb(null, true);
-      return cb(new Error(`CORS: ${o} allowed nahi hai`));
+      return cb(new Error(`CORS: origin ${o} is not allowed`));
     },
   }),
 );

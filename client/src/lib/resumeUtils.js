@@ -37,8 +37,13 @@ export const normalizeResume = (r = {}) => ({
   experience: r.experience || [],
   education: r.education || [],
   projects: r.projects || [],
+  certifications: r.certifications || [],
   skills: r.skills || [],
-  section_order: r.section_order?.length ? r.section_order : DEFAULT_SECTION_ORDER,
+  // Purane resumes me naye sections (jaise certifications) order me nahi honge — end me jod do
+  section_order: (() => {
+    const saved = (r.section_order || []).filter((k) => DEFAULT_SECTION_ORDER.includes(k));
+    return [...saved, ...DEFAULT_SECTION_ORDER.filter((k) => !saved.includes(k))];
+  })(),
 });
 
 export const initials = (name = "") =>
@@ -59,6 +64,7 @@ export const resumeToText = (r) =>
     ...(r.experience || []).flatMap((e) => [e.position, e.company, e.description]),
     ...(r.projects || []).flatMap((p) => [p.name, p.type, p.description]),
     ...(r.education || []).flatMap((e) => [e.degree, e.field, e.institution]),
+    ...(r.certifications || []).flatMap((c) => [c.name, c.issuer]),
   ]
     .filter(Boolean)
     .join("\n");

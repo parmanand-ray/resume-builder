@@ -30,7 +30,7 @@ const ForgotPassword = () => {
     return (
       <AuthShell icon={MailCheck} title="Check your email" subtitle={sentMessage}>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Link 30 minute tak valid hai. Email na mile to spam folder check karo ya dobara try karo.
+          The link is valid for 30 minutes. If you don't see the email, check your spam folder or try again.
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <button type="button" className="btn btn-secondary flex-1" onClick={() => setSentMessage("")}>
@@ -45,7 +45,7 @@ const ForgotPassword = () => {
   }
 
   return (
-    <AuthShell icon={KeyRound} title="Forgot your password?" subtitle="Apna account email daalo — hum password reset karne ka link bhejenge.">
+    <AuthShell icon={KeyRound} title="Forgot your password?" subtitle="Enter your account email and we'll send you a link to reset your password.">
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label htmlFor="fp-email" className="label">

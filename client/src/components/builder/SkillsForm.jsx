@@ -36,7 +36,7 @@ const SkillsForm = ({ data = [], onChange }) => {
 
   return (
     <div className="space-y-4">
-      <SectionHeader title="Skills" subtitle="Technical + soft skills, job ke hisaab se" />
+      <SectionHeader title="Skills" subtitle="Technical and soft skills that match the job" />
       <div className="flex gap-2">
         <input
           type="text"
@@ -65,7 +65,7 @@ const SkillsForm = ({ data = [], onChange }) => {
           ))}
         </div>
       ) : (
-        <EmptyState icon={Sparkles} title="No skills yet" text="Upar type karo ya neeche suggestions pe click karo." />
+        <EmptyState icon={Sparkles} title="No skills yet" text="Type a skill above or pick from the suggestions below." />
       )}
 
       <div>
@@ -78,7 +78,7 @@ const SkillsForm = ({ data = [], onChange }) => {
           ))}
         </div>
       </div>
-      <Tip>8–12 relevant skills rakho. ATS Check tab me job description ke missing keywords ek click me yahan add kar sakte ho.</Tip>
+      <Tip>Keep 8–12 relevant skills. In the ATS Check tab you can add missing job-description keywords here in one click.</Tip>
     </div>
   );
 };

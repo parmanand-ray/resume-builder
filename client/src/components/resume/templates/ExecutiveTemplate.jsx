@@ -1,5 +1,5 @@
 // Executive template (NEW) — accent tinted right sidebar, bold name block, strong hierarchy.
-import { dateRange, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, toBullets } from "../../../lib/resumeUtils";
 import { contactItems, orderedSections } from "./helpers";
 import { MaybeLink } from "./shared";
 
@@ -59,6 +59,24 @@ const ExecutiveTemplate = ({ data, accentColor }) => {
                 {p.type && <span className="text-[12px] font-medium text-gray-500"> · {p.type}</span>}
               </h3>
               {p.description && <p className="text-[13px] leading-relaxed whitespace-pre-line text-gray-700">{p.description}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    certifications: () => (
+      <section key="certifications" className="mb-6">
+        <Heading color={accentColor}>Certifications</Heading>
+        <div className="space-y-1.5">
+          {data.certifications.map((c, i) => (
+            <div key={i} className="resume-entry flex items-baseline justify-between gap-3 text-[13px]">
+              <p className="text-gray-800">
+                <MaybeLink href={c.link} className="font-bold">
+                  {c.name}
+                </MaybeLink>
+                {c.issuer && <span className="text-gray-500"> · {c.issuer}</span>}
+              </p>
+              <span className="shrink-0 text-[12px] text-gray-500">{formatDate(c.date)}</span>
             </div>
           ))}
         </div>

@@ -1,7 +1,8 @@
 // Design tab — template gallery (asli mini previews), accent color aur section order.
 import { ArrowDown, ArrowUp, Check, GripVertical } from "lucide-react";
 import { ScaledResume } from "../resume/ResumePreview";
-import { ACCENT_COLORS, DEFAULT_SECTION_ORDER, SAMPLE_RESUME, SECTIONS, TEMPLATES } from "../../lib/constants";
+import { ACCENT_COLORS, DEFAULT_SECTION_ORDER, SECTIONS, TEMPLATES } from "../../lib/constants";
+import { SAMPLE_RESUME } from "../../lib/sampleResume";
 import { SectionHeader } from "./FormKit";
 
 const DesignPanel = ({ resume, onChange }) => {
@@ -20,7 +21,7 @@ const DesignPanel = ({ resume, onChange }) => {
     <div className="space-y-8">
       {/* Templates */}
       <div>
-        <SectionHeader title="Template" subtitle="Data same rehta hai, sirf design badalta hai" />
+        <SectionHeader title="Template" subtitle="Your content stays the same — only the design changes" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {TEMPLATES.map((t) => {
             const active = resume.template === t.id;
@@ -50,7 +51,7 @@ const DesignPanel = ({ resume, onChange }) => {
 
       {/* Accent color */}
       <div>
-        <SectionHeader title="Accent color" subtitle="Headings, links aur highlights ka color" />
+        <SectionHeader title="Accent color" subtitle="Used for headings, links and highlights" />
         <div className="flex flex-wrap gap-2.5">
           {ACCENT_COLORS.map((c) => {
             const active = resume.accent_color?.toLowerCase() === c.value.toLowerCase();
@@ -85,7 +86,7 @@ const DesignPanel = ({ resume, onChange }) => {
 
       {/* Section order */}
       <div>
-        <SectionHeader title="Section order" subtitle="Fresher? Education/Projects upar le aao" />
+        <SectionHeader title="Section order" subtitle="Fresher? Move Education or Projects to the top" />
         <ol className="space-y-2">
           {order.map((key, i) => (
             <li key={key} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1 pr-1 pl-3 dark:border-slate-800 dark:bg-slate-950">
@@ -101,7 +102,7 @@ const DesignPanel = ({ resume, onChange }) => {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Photo & Executive templates me Skills/Education sidebar me rehte hain.</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">In the Photo and Executive templates, Skills and Education stay in the sidebar.</p>
       </div>
     </div>
   );

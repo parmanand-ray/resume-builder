@@ -7,13 +7,13 @@ const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, "Name zaroori hai"],
+      required: [true, "Name is required"],
       trim: true,
-      maxlength: [60, "Name 60 characters se chhota rakho"],
+      maxlength: [60, "Name must be 60 characters or fewer"],
     },
     email: {
       type: String,
-      required: [true, "Email zaroori hai"],
+      required: [true, "Email is required"],
       unique: true,
       trim: true,
       lowercase: true, // "A@b.com" aur "a@b.com" ek hi user maana jaye

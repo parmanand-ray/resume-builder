@@ -8,19 +8,19 @@ import { parseResumeText } from "../utils/heuristicParser.js";
 
 const notConfigured = (res) =>
   res.status(503).json({
-    message: "AI features abhi configured nahi hain (OPENAI_API_KEY missing).",
+    message: "AI features are not configured on this server.",
     code: "AI_NOT_CONFIGURED",
   });
 
 // AI provider ke errors ko user-friendly message me badlo
 const aiError = (res, error, next) => {
-  if (error?.status === 429) return res.status(429).json({ message: "AI provider busy hai — thodi der baad try karo." });
+  if (error?.status === 429) return res.status(429).json({ message: "The AI provider is busy — please try again shortly." });
   if (error?.status === 401 || error?.status === 403) {
     console.error("[ai] API key invalid/unauthorized:", error.message);
-    return res.status(502).json({ message: "AI provider ne request reject ki (API key check karo)." });
+    return res.status(502).json({ message: "The AI provider rejected the request." });
   }
   if (error?.status >= 500 || error?.name === "APIConnectionError" || error?.name === "APIConnectionTimeoutError") {
-    return res.status(503).json({ message: "AI service abhi available nahi hai, thodi der baad try karo." });
+    return res.status(503).json({ message: "The AI service is unavailable right now. Please try again shortly." });
   }
   next(error);
 };
@@ -46,7 +46,7 @@ const complete = async (system, user) => {
 export const enhanceProfessionalSummary = async (req, res, next) => {
   if (!ai) return notConfigured(res);
   const userContent = readContent(req);
-  if (!userContent) return res.status(400).json({ message: "Pehle kuch summary likho, phir AI improve karega" });
+  if (!userContent) return res.status(400).json({ message: "Write a summary first, then AI can improve it" });
   try {
     const enhancedContent = await complete(
       "You are an expert resume writer. Rewrite the professional summary in 2-3 concise sentences (max 70 words), highlighting key skills, experience and career goals. Make it ATS-friendly, first-person implied (no 'I'). Return only the summary text, no options or commentary.",
@@ -62,7 +62,7 @@ export const enhanceProfessionalSummary = async (req, res, next) => {
 export const enhanceJobDescription = async (req, res, next) => {
   if (!ai) return notConfigured(res);
   const userContent = readContent(req);
-  if (!userContent) return res.status(400).json({ message: "Pehle description likho, phir AI improve karega" });
+  if (!userContent) return res.status(400).json({ message: "Write a description first, then AI can improve it" });
   try {
     const enhancedContent = await complete(
       "You are an expert resume writer. Rewrite the given description as 2-4 strong resume bullet points, one per line, without bullet symbols. Start each with an action verb, include measurable impact where plausible (do not invent specific fake numbers if none are given — use qualitative impact instead), keep each under 25 words, ATS-friendly. Return only the lines.",
@@ -81,7 +81,7 @@ export const uploadResume = async (req, res, next) => {
     const resumeText = String(req.body?.resumeText || "").slice(0, 20000);
     const title = String(req.body?.title || "").trim().slice(0, 100) || "Imported Resume";
     if (resumeText.trim().length < 30) {
-      return res.status(400).json({ message: "PDF se text nahi nikla — scanned image PDF ho sakta hai." });
+      return res.status(400).json({ message: "No text could be read from this PDF — it may be a scanned image." });
     }
 
     let parsed;
@@ -95,7 +95,7 @@ export const uploadResume = async (req, res, next) => {
             {
               role: "user",
               content: `Extract data from this resume text and return a JSON object with exactly these keys:
-{"professional_summary": string, "skills": string[], "personal_info": {"full_name": string, "profession": string, "email": string, "phone": string, "linkedin": string, "location": string, "website": string}, "experience": [{"company": string, "position": string, "start_date": "YYYY-MM", "end_date": "YYYY-MM", "description": string, "is_current": boolean}], "projects": [{"name": string, "type": string, "description": string, "link": string}], "education": [{"institution": string, "degree": string, "field": string, "graduation_date": "YYYY-MM", "gpa": string}]}
+{"professional_summary": string, "skills": string[], "personal_info": {"full_name": string, "profession": string, "email": string, "phone": string, "linkedin": string, "location": string, "website": string}, "experience": [{"company": string, "position": string, "start_date": "YYYY-MM", "end_date": "YYYY-MM", "description": string, "is_current": boolean}], "projects": [{"name": string, "type": string, "description": string, "link": string}], "education": [{"institution": string, "degree": string, "field": string, "graduation_date": "YYYY-MM", "gpa": string}], "certifications": [{"name": string, "issuer": string, "date": "YYYY-MM or YYYY", "link": string}]}
 Use "" for unknown values. Resume text:
 ${resumeText}`,
             },
@@ -122,8 +122,8 @@ ${resumeText}`,
       method,
       message:
         method === "ai"
-          ? "Resume import ho gaya!"
-          : "Basic import ho gaya (AI configured nahi hai) — baaki details check karke bhar lo.",
+          ? "Resume imported!"
+          : "Basic import done (AI is not configured) — please review and complete the remaining details.",
     });
   } catch (error) {
     next(error);

@@ -32,14 +32,14 @@ export const AiButton = ({ endpoint, getContent, onResult, disabled, label = "Im
 
   const run = async () => {
     const userContent = getContent();
-    if (!userContent?.trim()) return toast.error("Pehle thoda text likho, phir AI improve karega");
+    if (!userContent?.trim()) return toast.error("Write some text first, then AI can improve it");
     setLoading(true);
     try {
       const { data } = await api.post(endpoint, { userContent });
       onResult(data.enhancedContent);
-      toast.success("AI ne text improve kar diya ✨");
+      toast.success("Text improved with AI ✨");
     } catch (error) {
-      toast.error(errorMessage(error, "AI request fail ho gayi"));
+      toast.error(errorMessage(error, "AI request failed"));
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export const AiButton = ({ endpoint, getContent, onResult, disabled, label = "Im
 
   if (!aiEnabled) {
     return (
-      <span className="btn btn-sm btn-ai cursor-not-allowed opacity-60" title="AI not configured — server pe OPENAI_API_KEY set karo" aria-disabled="true">
+      <span className="btn btn-sm btn-ai cursor-not-allowed opacity-60" title="AI is not configured on this server (OPENAI_API_KEY is missing)" aria-disabled="true">
         <Sparkles className="size-3.5" /> AI not configured
       </span>
     );

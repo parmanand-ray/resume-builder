@@ -17,9 +17,9 @@ const ExperienceForm = ({ data = [], onChange }) => {
 
   return (
     <div className="space-y-4">
-      <SectionHeader title="Work experience" subtitle="Latest job sabse upar rakho" action={data.length > 0 && addBtn} />
+      <SectionHeader title="Work experience" subtitle="List your most recent job first" action={data.length > 0 && addBtn} />
       {data.length === 0 ? (
-        <EmptyState icon={Briefcase} title="No experience added yet" text="Internship ya freelance work bhi count hota hai." action={addBtn} />
+        <EmptyState icon={Briefcase} title="No experience added yet" text="Internships and freelance work count too." action={addBtn} />
       ) : (
         data.map((exp, i) => (
           <ItemCard
@@ -36,7 +36,7 @@ const ExperienceForm = ({ data = [], onChange }) => {
                 <input id={`exp-pos-${i}`} className="input" value={exp.position || ""} onChange={(e) => ops.update(i, "position", e.target.value)} placeholder="Software Engineer" />
               </Field>
               <Field label="Company" id={`exp-co-${i}`}>
-                <input id={`exp-co-${i}`} className="input" value={exp.company || ""} onChange={(e) => ops.update(i, "company", e.target.value)} placeholder="Acme Corp" />
+                <input id={`exp-co-${i}`} className="input" value={exp.company || ""} onChange={(e) => ops.update(i, "company", e.target.value)} placeholder="Company name" />
               </Field>
               <Field label="Start date" id={`exp-sd-${i}`}>
                 <input id={`exp-sd-${i}`} type="month" className="input" value={exp.start_date || ""} onChange={(e) => ops.update(i, "start_date", e.target.value)} />
@@ -68,13 +68,13 @@ const ExperienceForm = ({ data = [], onChange }) => {
                 maxLength={3000}
                 value={exp.description || ""}
                 onChange={(e) => ops.update(i, "description", e.target.value)}
-                placeholder={"Built a dashboard used by 10k+ users\nReduced API response time by 40%"}
+                placeholder={"One achievement per line — what you did and the impact"}
               />
             </div>
           </ItemCard>
         ))
       )}
-      {data.length > 0 && <Tip>Har line ek bullet banti hai. Action verb se shuru karo aur numbers daalo (%, users, ₹).</Tip>}
+      {data.length > 0 && <Tip>Each line becomes a bullet. Start with an action verb and add numbers (%, users, ₹).</Tip>}
     </div>
   );
 };

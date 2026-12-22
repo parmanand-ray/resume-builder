@@ -8,7 +8,7 @@ import env from "../configs/env.js";
 export const requireDb = (req, res, next) => {
   if (isDbConnected()) return next();
   return res.status(503).json({
-    message: "Database abhi available nahi hai. Thodi der baad try karo.",
+    message: "The database is unavailable right now. Please try again shortly.",
     code: "DB_UNAVAILABLE",
   });
 };
@@ -38,7 +38,7 @@ export const sanitizeBody = (req, res, next) => {
 
 // Unknown /api routes ke liye JSON 404
 export const apiNotFound = (req, res) => {
-  res.status(404).json({ message: `Route nahi mila: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 };
 
 // Central error handler — production me internal error details leak nahi honge
@@ -46,14 +46,14 @@ export const apiNotFound = (req, res) => {
 export const errorHandler = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     const message =
-      err.code === "LIMIT_FILE_SIZE" ? "Image 2MB se chhoti honi chahiye" : err.message;
+      err.code === "LIMIT_FILE_SIZE" ? "Image must be smaller than 2MB" : err.message;
     return res.status(400).json({ message });
   }
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Invalid JSON body" });
   }
   if (err.type === "entity.too.large") {
-    return res.status(413).json({ message: "Request bahut badi hai" });
+    return res.status(413).json({ message: "Request is too large" });
   }
   if (err.name === "ValidationError") {
     const first = Object.values(err.errors || {})[0];
@@ -69,6 +69,6 @@ export const errorHandler = (err, req, res, next) => {
   const status = err.status || err.statusCode || 500;
   if (status >= 500) console.error("[error]", err);
   res.status(status).json({
-    message: status >= 500 && env.isProd ? "Server error, baad me try karo" : err.message || "Server error",
+    message: status >= 500 && env.isProd ? "Server error. Please try again later." : err.message || "Server error",
   });
 };

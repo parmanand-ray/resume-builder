@@ -10,7 +10,7 @@ import Logo from "../components/ui/Logo";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import { Spinner } from "../components/ui/Loader";
 import { ScaledResume } from "../components/resume/ResumePreview";
-import { SAMPLE_RESUME } from "../lib/constants";
+import { SAMPLE_RESUME } from "../lib/sampleResume";
 
 const Field = ({ icon: Icon, label, id, children }) => (
   <div>
@@ -44,7 +44,7 @@ const Login = () => {
     if (loading) return;
     // Client side basic validation — server bhi validate karta hai
     if (isRegister && formData.password.length < 8) {
-      return toast.error("Password kam se kam 8 characters ka rakho");
+      return toast.error("Password must be at least 8 characters");
     }
     setLoading(true);
     try {
@@ -71,13 +71,13 @@ const Login = () => {
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-3xl font-extrabold tracking-tight">{isRegister ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {isRegister ? "Free account banao aur apna pehla ATS-ready resume shuru karo." : "Login karke apne resumes pe kaam continue karo."}
+            {isRegister ? "Create a free account and start your first ATS-ready resume." : "Log in to continue working on your resumes."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate={false}>
             {isRegister && (
               <Field icon={User2} label="Full name" id="name">
-                <input id="name" name="name" type="text" autoComplete="name" placeholder="Aarav Sharma" className="input pl-10" value={formData.name} onChange={handleChange} disabled={loading} required maxLength={60} />
+                <input id="name" name="name" type="text" autoComplete="name" placeholder="Your full name" className="input pl-10" value={formData.name} onChange={handleChange} disabled={loading} required maxLength={60} />
               </Field>
             )}
             <Field icon={Mail} label="Email" id="email">

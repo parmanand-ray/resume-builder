@@ -12,34 +12,28 @@ import {
   Palette,
   Share2,
   Sparkles,
-  Star,
   Upload,
   Wand2,
 } from "lucide-react";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import SiteFooter from "../components/layout/SiteFooter";
 import { ScaledResume } from "../components/resume/ResumePreview";
-import { SAMPLE_RESUME, TEMPLATES } from "../lib/constants";
+import { TEMPLATES } from "../lib/constants";
+import { SAMPLE_RESUME } from "../lib/sampleResume";
 
 const FEATURES = [
-  { icon: Eye, title: "Live side-by-side preview", text: "Har keystroke turant A4 page pe dikhta hai — page-break markers ke saath.", color: "text-sky-600 bg-sky-50 dark:bg-sky-500/10 dark:text-sky-400" },
-  { icon: Gauge, title: "ATS score & keyword match", text: "Job description paste karo, missing keywords aur score turant dekho.", color: "text-brand-600 bg-brand-50 dark:bg-brand-500/10 dark:text-brand-400" },
-  { icon: LayoutTemplate, title: "6 pro templates", text: "Classic se Executive tak — ek click me switch, data same rehta hai.", color: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-400" },
-  { icon: Wand2, title: "AI writing assistant", text: "Summary aur bullets ko action verbs ke saath AI se polish karo.", color: "text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-500/10 dark:text-fuchsia-400" },
-  { icon: ListOrdered, title: "Reorder sections", text: "Fresher ho to Education upar, experienced ho to Experience — tum decide karo.", color: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400" },
-  { icon: Share2, title: "Share & download", text: "Public link share karo ya text-based PDF download karo jo ATS padh sake.", color: "text-rose-600 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-400" },
+  { icon: Eye, title: "Live side-by-side preview", text: "Every keystroke appears instantly on an A4 page, with page-break markers.", color: "text-sky-600 bg-sky-50 dark:bg-sky-500/10 dark:text-sky-400" },
+  { icon: Gauge, title: "ATS score & keyword match", text: "Paste a job description and instantly see your score and missing keywords.", color: "text-brand-600 bg-brand-50 dark:bg-brand-500/10 dark:text-brand-400" },
+  { icon: LayoutTemplate, title: "6 pro templates", text: "From Classic to Executive — switch in one click, your content stays.", color: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-400" },
+  { icon: Wand2, title: "AI writing assistant", text: "Polish your summary and bullets with strong action verbs using AI.", color: "text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-500/10 dark:text-fuchsia-400" },
+  { icon: ListOrdered, title: "Reorder sections", text: "Education first for freshers, Experience first for pros — you decide.", color: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400" },
+  { icon: Share2, title: "Share & download", text: "Share a public link or download a text-based PDF that ATS can read.", color: "text-rose-600 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-400" },
 ];
 
 const STEPS = [
-  { icon: Upload, title: "Start or import", text: "Blank resume banao ya purana PDF upload karo — details auto-fill ho jayengi." },
-  { icon: Palette, title: "Fill & design", text: "Sections bharo, template aur accent color chuno, order set karo." },
-  { icon: Download, title: "Check & download", text: "ATS score 80+ karo, phir PDF download ya link share karo." },
-];
-
-const TESTIMONIALS = [
-  { name: "Priya Verma", role: "Frontend Developer", text: "ATS checker ne 6 missing keywords dikhaye. Fix karne ke 1 hafte me 3 interview calls aaye!" },
-  { name: "Rohit Kumar", role: "Final-year B.Tech", text: "Fresher ke liye Education ko upar move karna bahut kaam aaya. Templates bahut clean hain." },
-  { name: "Sneha Iyer", role: "Product Analyst", text: "Live preview aur dark mode dono mast hain. 15 minute me poora resume ready tha." },
+  { icon: Upload, title: "Start or import", text: "Start from scratch or upload an existing PDF — details are filled in automatically." },
+  { icon: Palette, title: "Fill & design", text: "Fill in your sections, pick a template and accent color, set the order." },
+  { icon: Download, title: "Check & download", text: "Push your ATS score above 80, then download the PDF or share a link." },
 ];
 
 // Landing page ke liye template-wise sample accent colors
@@ -116,7 +110,7 @@ const Home = () => {
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Features</p>
             <h2 className="section-title mt-3">Everything you need to get shortlisted</h2>
-            <p className="mt-4 text-slate-600 dark:text-slate-400">Resume banana ab guesswork nahi — har feature recruiters aur ATS dono ko dhyan me rakh ke banaya gaya hai.</p>
+            <p className="mt-4 text-slate-600 dark:text-slate-400">No more guesswork — every feature is built with both recruiters and ATS software in mind.</p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text, color }) => (
@@ -168,12 +162,12 @@ const Home = () => {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
           <div>
             <p className="text-xs font-bold tracking-[0.2em] text-brand-400 uppercase">ATS Checker</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">75% resumes ATS hi reject kar deta hai. Aapka nahi hoga.</h2>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Most resumes get filtered out by ATS. Yours won't.</h2>
             <p className="mt-4 leading-relaxed text-slate-300">
-              Job description paste karo — ProResume important keywords nikaalta hai, batata hai kaunse aapke resume me missing hain, aur 9-point checklist se completeness score deta hai.
+              Paste a job description — ProResume extracts the key terms, shows which ones are missing from your resume, and scores completeness with a 9-point checklist.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-slate-200">
-              {["Keyword match % with missing skills", "Quantified achievements & action verbs check", "Contact, summary length aur skills count checks"].map((t) => (
+              {["Keyword match % with missing skills", "Quantified achievements & action verbs check", "Contact info, summary length and skills count checks"].map((t) => (
                 <li key={t} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-400" /> {t}
                 </li>
@@ -232,41 +226,12 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ---------------- TESTIMONIALS ---------------- */}
-      <section className="border-t border-slate-100 bg-slate-50/60 py-20 dark:border-slate-900 dark:bg-slate-900/30">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Loved by job seekers</p>
-            <h2 className="section-title mt-3">Real people, real interviews</h2>
-          </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
-              <figure key={t.name} className="card p-6">
-                <div className="flex gap-0.5 text-amber-400">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <Star key={i} className="size-4 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">“{t.text}”</blockquote>
-                <figcaption className="mt-5 flex items-center gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-teal-700 text-sm font-bold text-white">{t.name[0]}</span>
-                  <span>
-                    <span className="block text-sm font-semibold">{t.name}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">{t.role}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ---------------- CTA ---------------- */}
       <section className="px-4 py-20 sm:px-6">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-teal-800 px-6 py-14 text-center text-white shadow-2xl shadow-brand-700/30">
           <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10 blur-2xl" />
           <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">Your next job starts with a better resume</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-brand-50/90">Free account banao aur 15 minute me ATS-ready resume download karo.</p>
+          <p className="relative mx-auto mt-3 max-w-xl text-brand-50/90">Create a free account and download an ATS-ready resume in 15 minutes.</p>
           <Link to="/app?state=register" className="btn relative mt-8 bg-white px-6 py-3 text-base text-brand-700 hover:bg-brand-50">
             Create my resume <ArrowRight className="size-4" />
           </Link>

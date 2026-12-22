@@ -15,6 +15,7 @@ const arr = (v, max = 50) => (Array.isArray(v) ? v.slice(0, max) : []);
 const PERSONAL = { full_name: 100, profession: 100, email: 254, phone: 40, linkedin: 300, location: 120, website: 300 };
 const EXPERIENCE = { company: 120, position: 120, start_date: 20, end_date: 20, description: 3000 };
 const PROJECT = { name: 120, description: 2000, type: 120, link: 300 };
+const CERTIFICATION = { name: 160, issuer: 120, date: 20, link: 300 };
 const EDUCATION = { institution: 160, degree: 120, field: 120, graduation_date: 20, gpa: 20 };
 
 /**
@@ -56,6 +57,9 @@ export const sanitizeResumeData = (input = {}, { allowImage = false } = {}) => {
     }));
   }
   if (input.projects !== undefined) out.projects = arr(input.projects).map((p) => pickStrings(p, PROJECT));
+  if (input.certifications !== undefined) {
+    out.certifications = arr(input.certifications).map((c) => pickStrings(c, CERTIFICATION));
+  }
   if (input.education !== undefined) out.education = arr(input.education).map((e) => pickStrings(e, EDUCATION));
   return out;
 };

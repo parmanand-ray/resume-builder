@@ -13,11 +13,11 @@ export const createResume = async (req, res, next) => {
   try {
     const count = await Resume.countDocuments({ userId: req.userId });
     if (count >= MAX_RESUMES_PER_USER) {
-      return res.status(400).json({ message: `Max ${MAX_RESUMES_PER_USER} resumes bana sakte ho` });
+      return res.status(400).json({ message: `You can create up to ${MAX_RESUMES_PER_USER} resumes` });
     }
     const title = String(req.body?.title || "").trim().slice(0, 100) || "Untitled Resume";
     const newResume = await Resume.create({ userId: req.userId, title });
-    return res.status(201).json({ message: "Resume ban gaya", resume: newResume });
+    return res.status(201).json({ message: "Resume created", resume: newResume });
   } catch (error) {
     next(error);
   }
@@ -27,10 +27,10 @@ export const createResume = async (req, res, next) => {
 export const duplicateResume = async (req, res, next) => {
   try {
     const source = await Resume.findOne({ userId: req.userId, _id: req.params.resumeId }).lean();
-    if (!source) return res.status(404).json({ message: "Resume nahi mila" });
+    if (!source) return res.status(404).json({ message: "Resume not found" });
     const count = await Resume.countDocuments({ userId: req.userId });
     if (count >= MAX_RESUMES_PER_USER) {
-      return res.status(400).json({ message: `Max ${MAX_RESUMES_PER_USER} resumes bana sakte ho` });
+      return res.status(400).json({ message: `You can create up to ${MAX_RESUMES_PER_USER} resumes` });
     }
     // _id, timestamps hata ke nayi copy; copy hamesha private se shuru hoti hai
     const { _id, createdAt, updatedAt, __v, ...rest } = source;
@@ -39,7 +39,7 @@ export const duplicateResume = async (req, res, next) => {
       title: `${source.title} (Copy)`.slice(0, 100),
       public: false,
     });
-    return res.status(201).json({ message: "Copy ban gayi", resume: copy });
+    return res.status(201).json({ message: "Copy created", resume: copy });
   } catch (error) {
     next(error);
   }
@@ -49,8 +49,8 @@ export const duplicateResume = async (req, res, next) => {
 export const deleteResume = async (req, res, next) => {
   try {
     const deleted = await Resume.findOneAndDelete({ userId: req.userId, _id: req.params.resumeId });
-    if (!deleted) return res.status(404).json({ message: "Resume nahi mila" });
-    return res.status(200).json({ message: "Resume delete ho gaya" });
+    if (!deleted) return res.status(404).json({ message: "Resume not found" });
+    return res.status(200).json({ message: "Resume deleted" });
   } catch (error) {
     next(error);
   }
@@ -60,7 +60,7 @@ export const deleteResume = async (req, res, next) => {
 export const getResumeById = async (req, res, next) => {
   try {
     const resume = await Resume.findOne({ userId: req.userId, _id: req.params.resumeId });
-    if (!resume) return res.status(404).json({ message: "Resume nahi mila" });
+    if (!resume) return res.status(404).json({ message: "Resume not found" });
     return res.status(200).json({ resume });
   } catch (error) {
     next(error);
@@ -81,16 +81,16 @@ export const updateResume = async (req, res, next) => {
       try {
         raw = JSON.parse(raw);
       } catch {
-        return res.status(400).json({ message: "resumeData valid JSON nahi hai" });
+        return res.status(400).json({ message: "resumeData is not valid JSON" });
       }
     }
     if (!raw || typeof raw !== "object") {
-      return res.status(400).json({ message: "resumeData missing hai" });
+      return res.status(400).json({ message: "resumeData is missing" });
     }
 
     // Pehle ownership check — dusre ka resume mila hi nahi to 404
     const resume = await Resume.findOne({ userId: req.userId, _id: resumeId });
-    if (!resume) return res.status(404).json({ message: "Resume nahi mila" });
+    if (!resume) return res.status(404).json({ message: "Resume not found" });
 
     const data = sanitizeResumeData(raw);
 
@@ -98,7 +98,7 @@ export const updateResume = async (req, res, next) => {
     if (req.file) {
       if (!imageKit) {
         return res.status(503).json({
-          message: "Image upload abhi configured nahi hai (ImageKit key missing)",
+          message: "Image upload is not configured on this server",
           code: "IMAGE_UPLOAD_DISABLED",
         });
       }
@@ -123,7 +123,7 @@ export const updateResume = async (req, res, next) => {
 
     resume.set(data);
     await resume.save(); // schema validators yahin chalte hain
-    return res.status(200).json({ message: "Resume save ho gaya", resume });
+    return res.status(200).json({ message: "Resume saved", resume });
   } catch (error) {
     next(error);
   }
@@ -135,7 +135,7 @@ export const getPublicResumeById = async (req, res, next) => {
     const resume = await Resume.findOne({ _id: req.params.resumeId, public: true })
       .select("-userId -__v")
       .lean();
-    if (!resume) return res.status(404).json({ message: "Resume nahi mila ya private hai" });
+    if (!resume) return res.status(404).json({ message: "Resume not found or private" });
     return res.status(200).json({ resume });
   } catch (error) {
     next(error);

@@ -1,5 +1,5 @@
 // Photo template — left sidebar me photo, contact, education, skills; right me baaki sections.
-import { dateRange, initials, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, initials, toBullets } from "../../../lib/resumeUtils";
 import { contactItems, imageSrc, orderedSections } from "./helpers";
 import { MaybeLink } from "./shared";
 
@@ -69,6 +69,24 @@ const MinimalImageTemplate = ({ data, accentColor }) => {
                   ))}
                 </ul>
               )}
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    certifications: () => (
+      <section key="certifications" className="mb-6">
+        <MainHeading color={accentColor}>Certifications</MainHeading>
+        <div className="space-y-1.5">
+          {data.certifications.map((c, i) => (
+            <div key={i} className="resume-entry flex items-baseline justify-between gap-3 text-[13px]">
+              <p className="text-gray-800">
+                <MaybeLink href={c.link} className="font-semibold">
+                  {c.name}
+                </MaybeLink>
+                {c.issuer && <span className="text-gray-500"> · {c.issuer}</span>}
+              </p>
+              <span className="shrink-0 text-[11px] text-gray-500">{formatDate(c.date)}</span>
             </div>
           ))}
         </div>

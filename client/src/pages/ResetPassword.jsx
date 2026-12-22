@@ -35,8 +35,8 @@ const ResetPassword = () => {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (password.length < MIN) return toast.error(`Password kam se kam ${MIN} characters ka rakho`);
-    if (password !== confirm) return toast.error("Dono passwords match nahi kar rahe");
+    if (password.length < MIN) return toast.error(`Password must be at least ${MIN} characters`);
+    if (password !== confirm) return toast.error("Passwords don't match");
     setLoading(true);
     try {
       const { data } = await api.post(`/api/users/reset-password/${token}`, { password });
@@ -54,7 +54,7 @@ const ResetPassword = () => {
 
   if (status === "invalid") {
     return (
-      <AuthShell icon={LinkIcon} title="Link invalid or expired" subtitle="Ye reset link galat hai, expire ho gaya (30 min) ya pehle hi use ho chuka hai.">
+      <AuthShell icon={LinkIcon} title="Link invalid or expired" subtitle="This reset link is invalid, has expired (30 minutes) or has already been used.">
         <Link to="/forgot-password" className="btn btn-primary w-full py-3">
           Request a new link
         </Link>
@@ -66,7 +66,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <AuthShell icon={ShieldCheck} title="Set a new password" subtitle={`Kam se kam ${MIN} characters ka strong password chuno.`}>
+    <AuthShell icon={ShieldCheck} title="Set a new password" subtitle={`Choose a strong password with at least ${MIN} characters.`}>
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label htmlFor="rp-pass" className="label">
@@ -79,7 +79,7 @@ const ResetPassword = () => {
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
-          {tooShort && <p className="mt-1 text-xs text-amber-600">Abhi {password.length}/{MIN} characters</p>}
+          {tooShort && <p className="mt-1 text-xs text-amber-600">{password.length}/{MIN} characters</p>}
         </div>
         <div>
           <label htmlFor="rp-confirm" className="label">
@@ -89,7 +89,7 @@ const ResetPassword = () => {
             <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
             <input id="rp-confirm" type={show ? "text" : "password"} autoComplete="new-password" required className="input pl-10" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={loading} aria-invalid={mismatch} />
           </div>
-          {mismatch && <p className="mt-1 text-xs text-rose-600">Passwords match nahi kar rahe</p>}
+          {mismatch && <p className="mt-1 text-xs text-rose-600">Passwords don't match</p>}
         </div>
         <button type="submit" disabled={loading || mismatch || tooShort} className="btn btn-primary w-full py-3">
           {loading && <Spinner />} {loading ? "Saving..." : "Reset password"}

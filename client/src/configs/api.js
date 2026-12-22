@@ -29,9 +29,9 @@ api.interceptors.response.use(
 );
 
 // Error se user ko dikhane layak message nikaalo
-export const errorMessage = (error, fallback = "Kuch galat ho gaya, dobara try karo") => {
-  if (error?.code === "ECONNABORTED") return "Server response me bahut time lag raha hai";
-  if (!error?.response) return "Server se connect nahi ho paaye — internet ya server check karo";
+export const errorMessage = (error, fallback = "Something went wrong. Please try again.") => {
+  if (error?.code === "ECONNABORTED") return "The server is taking too long to respond";
+  if (!error?.response) return "Could not reach the server — check your internet connection";
   return error.response.data?.message || fallback;
 };
 

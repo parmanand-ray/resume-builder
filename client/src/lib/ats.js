@@ -59,15 +59,15 @@ export const runChecks = (r) => {
   const actionLed = bullets.filter((b) => ACTION_VERBS.test(b)).length;
 
   return [
-    { id: "contact", label: "Name, email & phone added", ok: !!(pi.full_name && pi.email && pi.phone), weight: 15, tip: "Recruiters ko contact karne ke liye ye teeno zaroori hain." },
-    { id: "title", label: "Professional title (profession)", ok: !!pi.profession, weight: 5, tip: "ATS title se role match karta hai, e.g. 'Frontend Developer'." },
-    { id: "links", label: "LinkedIn or portfolio link", ok: !!(pi.linkedin || pi.website), weight: 5, tip: "LinkedIn/GitHub/portfolio link credibility badhata hai." },
-    { id: "summary", label: "Summary of 25–120 words", ok: summaryWords >= 25 && summaryWords <= 120, weight: 15, tip: `Abhi ${summaryWords} words. 2–4 lines ka focused summary likho.` },
-    { id: "experience", label: "Work experience with descriptions", ok: (r.experience || []).some((e) => e.position && e.description), weight: 20, tip: "Kam se kam ek role, uski 2–4 achievements ke saath." },
-    { id: "numbers", label: "Quantified achievements (numbers, %)", ok: quantified >= 2, weight: 10, tip: "Jaise 'load time 40% kam kiya' — numbers impact dikhate hain." },
-    { id: "verbs", label: "Bullets start with action verbs", ok: bullets.length > 0 && actionLed / bullets.length >= 0.5, weight: 10, tip: "Led, Built, Improved jaise verbs se bullet shuru karo." },
-    { id: "education", label: "Education added", ok: (r.education || []).some((e) => e.institution || e.degree), weight: 10, tip: "Degree aur institution likho." },
-    { id: "skills", label: "At least 6 skills", ok: (r.skills || []).length >= 6, weight: 10, tip: `Abhi ${(r.skills || []).length} skills. Job ke relevant 8–12 skills rakho.` },
+    { id: "contact", label: "Name, email & phone added", ok: !!(pi.full_name && pi.email && pi.phone), weight: 15, tip: "Recruiters need all three to contact you." },
+    { id: "title", label: "Professional title (profession)", ok: !!pi.profession, weight: 5, tip: "ATS systems match roles by title, e.g. 'Frontend Developer'." },
+    { id: "links", label: "LinkedIn or portfolio link", ok: !!(pi.linkedin || pi.website), weight: 5, tip: "A LinkedIn, GitHub or portfolio link adds credibility." },
+    { id: "summary", label: "Summary of 25–120 words", ok: summaryWords >= 25 && summaryWords <= 120, weight: 15, tip: `Currently ${summaryWords} words. Write a focused 2–4 line summary.` },
+    { id: "experience", label: "Work experience with descriptions", ok: (r.experience || []).some((e) => e.position && e.description), weight: 20, tip: "Add at least one role with 2–4 achievements." },
+    { id: "numbers", label: "Quantified achievements (numbers, %)", ok: quantified >= 2, weight: 10, tip: "E.g. 'cut load time by 40%' — numbers show impact." },
+    { id: "verbs", label: "Bullets start with action verbs", ok: bullets.length > 0 && actionLed / bullets.length >= 0.5, weight: 10, tip: "Start bullets with verbs like Led, Built or Improved." },
+    { id: "education", label: "Education added", ok: (r.education || []).some((e) => e.institution || e.degree), weight: 10, tip: "Add your degree and institution." },
+    { id: "skills", label: "At least 6 skills", ok: (r.skills || []).length >= 6, weight: 10, tip: `Currently ${(r.skills || []).length} skills. Keep 8–12 skills relevant to the job.` },
   ];
 };
 

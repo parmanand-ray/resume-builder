@@ -8,7 +8,7 @@ const NotFound = () => (
     <LogoMark className="size-12" />
     <p className="mt-6 text-7xl font-extrabold tracking-tight text-slate-200 dark:text-slate-800">404</p>
     <h1 className="mt-2 text-2xl font-bold">Page not found</h1>
-    <p className="mt-2 max-w-sm text-slate-500 dark:text-slate-400">Ye page exist nahi karta ya move ho gaya hai.</p>
+    <p className="mt-2 max-w-sm text-slate-500 dark:text-slate-400">This page doesn't exist or has been moved.</p>
     <Link to="/" className="btn btn-primary mt-6">
       <ArrowLeft className="size-4" /> Back to home
     </Link>

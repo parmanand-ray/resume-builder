@@ -39,7 +39,7 @@ const Preview = () => {
           <FileQuestion className="size-7" />
         </span>
         <h1 className="mt-5 text-2xl font-bold">Resume not found</h1>
-        <p className="mt-2 max-w-sm text-slate-500 dark:text-slate-400">Ye resume private hai ya delete ho chuka hai.</p>
+        <p className="mt-2 max-w-sm text-slate-500 dark:text-slate-400">This resume is private or has been deleted.</p>
         <Link to="/" className="btn btn-primary mt-6">
           <ArrowLeft className="size-4" /> Go to home page
         </Link>
@@ -71,7 +71,7 @@ const Preview = () => {
         <div className="card mt-8 flex flex-col items-center justify-between gap-4 p-5 text-center sm:flex-row sm:text-left">
           <div>
             <p className="font-bold">Want a resume like this?</p>
-            <p className="text-sm text-slate-500 dark:text-slate-400">ProResume AI pe free me ATS-friendly resume banao.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Build an ATS-friendly resume for free with ProResume AI.</p>
           </div>
           <Link to="/app?state=register" className="btn btn-primary">
             Create yours free

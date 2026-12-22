@@ -22,26 +22,26 @@ export const registerUser = async (req, res, next) => {
     const password = String(req.body?.password || "");
 
     if (!name || !email || !password) {
-      return res.status(400).json({ message: "Name, email aur password teeno zaroori hain" });
+      return res.status(400).json({ message: "Name, email and password are required" });
     }
-    if (name.length > 60) return res.status(400).json({ message: "Name 60 characters se chhota rakho" });
-    if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Valid email daalo" });
+    if (name.length > 60) return res.status(400).json({ message: "Name must be 60 characters or fewer" });
+    if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Please enter a valid email" });
     if (password.length < 8 || password.length > 128) {
-      return res.status(400).json({ message: "Password kam se kam 8 characters ka hona chahiye" });
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
     }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(409).json({ message: "Is email se account pehle se bana hua hai" });
+      return res.status(409).json({ message: "An account with this email already exists" });
     }
 
     const user = await User.create({ name, email, password });
     const token = generateToken(user._id);
-    res.status(201).json({ message: "Account ban gaya! Welcome 🎉", token, user: publicUser(user) });
+    res.status(201).json({ message: "Account created — welcome! 🎉", token, user: publicUser(user) });
   } catch (error) {
     // Race condition me duplicate email -> unique index error (11000)
     if (error.code === 11000) {
-      return res.status(409).json({ message: "Is email se account pehle se bana hua hai" });
+      return res.status(409).json({ message: "An account with this email already exists" });
     }
     next(error);
   }
@@ -53,13 +53,13 @@ export const loginUser = async (req, res, next) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const password = String(req.body?.password || "");
     if (!email || !password) {
-      return res.status(400).json({ message: "Email aur password dono daalo" });
+      return res.status(400).json({ message: "Please enter your email and password" });
     }
     // password select:false hai, isliye explicitly mangna padta hai
     const user = await User.findOne({ email }).select("+password");
     // Same message dono cases me — attacker ko pata na chale email exist karta hai ya nahi
     if (!user || !(await user.comparePassword(password))) {
-      return res.status(401).json({ message: "Email ya password galat hai" });
+      return res.status(401).json({ message: "Incorrect email or password" });
     }
     const token = generateToken(user._id);
     res.status(200).json({ message: "Welcome back!", token, user: publicUser(user) });
@@ -72,7 +72,7 @@ export const loginUser = async (req, res, next) => {
 export const getUserById = async (req, res, next) => {
   try {
     const user = await User.findById(req.userId);
-    if (!user) return res.status(404).json({ message: "User nahi mila" });
+    if (!user) return res.status(404).json({ message: "User not found" });
     res.status(200).json({ user: publicUser(user) });
   } catch (error) {
     next(error);
@@ -98,7 +98,7 @@ const hashToken = (token) => crypto.createHash("sha256").update(token).digest("h
 export const forgotPassword = async (req, res, next) => {
   try {
     const email = String(req.body?.email || "").trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Valid email daalo" });
+    if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Please enter a valid email" });
 
     const user = await User.findOne({ email });
     if (user) {
@@ -143,7 +143,7 @@ const findUserByResetToken = (token) => {
 export const checkResetToken = async (req, res, next) => {
   try {
     const user = await findUserByResetToken(req.params.token);
-    if (!user) return res.status(400).json({ message: "Reset link invalid hai ya expire ho gaya hai.", code: "INVALID_TOKEN" });
+    if (!user) return res.status(400).json({ message: "This reset link is invalid or has expired.", code: "INVALID_TOKEN" });
     res.json({ valid: true });
   } catch (error) {
     next(error);
@@ -155,16 +155,16 @@ export const resetPassword = async (req, res, next) => {
   try {
     const password = String(req.body?.password || "");
     if (password.length < 8 || password.length > 128) {
-      return res.status(400).json({ message: "Password kam se kam 8 characters ka hona chahiye" });
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
     }
     const user = await findUserByResetToken(req.params.token);
-    if (!user) return res.status(400).json({ message: "Reset link invalid hai ya expire ho gaya hai.", code: "INVALID_TOKEN" });
+    if (!user) return res.status(400).json({ message: "This reset link is invalid or has expired.", code: "INVALID_TOKEN" });
 
     user.password = password; // pre("save") hook isse hash karega
     user.resetPasswordTokenHash = undefined; // token ek hi baar chalega
     user.resetPasswordExpires = undefined;
     await user.save();
-    res.json({ message: "Password reset ho gaya! Naye password se login karo." });
+    res.json({ message: "Password reset! Please log in with your new password." });
   } catch (error) {
     next(error);
   }

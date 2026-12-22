@@ -1,5 +1,5 @@
 // Modern template — accent color ka bold header, skill pills, timeline style experience.
-import { dateRange, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, toBullets } from "../../../lib/resumeUtils";
 import { contactItems, orderedSections } from "./helpers";
 import { MaybeLink } from "./shared";
 
@@ -90,6 +90,21 @@ const ModernTemplate = ({ data, accentColor }) => {
                 <p>{dateRange("", edu.graduation_date)}</p>
                 {edu.gpa && <p>GPA: {edu.gpa}</p>}
               </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    certifications: () => (
+      <section key="certifications" className="mb-6">
+        <Heading color={accentColor}>Certifications</Heading>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+          {data.certifications.map((c, i) => (
+            <div key={i} className="resume-entry text-[13px]">
+              <p className="font-semibold text-gray-900">
+                <MaybeLink href={c.link}>{c.name}</MaybeLink>
+              </p>
+              <p className="text-[12px] text-gray-600">{[c.issuer, formatDate(c.date)].filter(Boolean).join(" · ")}</p>
             </div>
           ))}
         </div>

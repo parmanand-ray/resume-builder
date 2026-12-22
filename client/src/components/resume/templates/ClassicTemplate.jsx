@@ -1,5 +1,5 @@
 // Classic template — centered header, serif headings, traditional layout.
-import { dateRange, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, toBullets } from "../../../lib/resumeUtils";
 import { contactItems, orderedSections } from "./helpers";
 import { MaybeLink } from "./shared";
 
@@ -83,6 +83,24 @@ const ClassicTemplate = ({ data, accentColor }) => {
                 </p>
               </div>
               <span className="shrink-0 text-[12px] text-gray-500">{dateRange("", edu.graduation_date)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    certifications: () => (
+      <section key="certifications" className="mb-5">
+        <Heading color={accentColor}>Certifications</Heading>
+        <div className="space-y-1.5">
+          {data.certifications.map((c, i) => (
+            <div key={i} className="resume-entry flex items-baseline justify-between gap-4 text-[13px]">
+              <p className="text-gray-800">
+                <MaybeLink href={c.link} className="font-semibold">
+                  {c.name}
+                </MaybeLink>
+                {c.issuer && <span className="text-gray-600"> — {c.issuer}</span>}
+              </p>
+              <span className="shrink-0 text-[12px] text-gray-500">{formatDate(c.date)}</span>
             </div>
           ))}
         </div>

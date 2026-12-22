@@ -9,7 +9,7 @@ const SummaryForm = ({ data, onChange, profession }) => {
     <div className="space-y-4">
       <SectionHeader
         title="Professional summary"
-        subtitle="2–4 lines jo aapki strength aur goal bataye"
+        subtitle="2–4 lines about your strengths and goals"
         action={<AiButton endpoint="/api/ai/enhance-pro-sum" getContent={() => (data?.trim() ? `Role: ${profession || "not specified"}\nSummary: ${data}` : "")} onResult={onChange} label="Improve summary" />}
       />
       <textarea
@@ -26,7 +26,7 @@ const SummaryForm = ({ data, onChange, profession }) => {
         <span className={`font-medium ${tone}`}>{words} words · ideal 25–120</span>
         <span className="text-slate-400">{(data || "").length}/2000</span>
       </div>
-      <Tip>Role + years of experience + top 2–3 skills + ek achievement. "I" ya "me" use mat karo.</Tip>
+      <Tip>Role + years of experience + top 2–3 skills + one achievement. Avoid "I" and "me".</Tip>
     </div>
   );
 };

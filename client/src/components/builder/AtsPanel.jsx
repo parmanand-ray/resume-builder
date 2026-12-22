@@ -19,7 +19,7 @@ const ScoreRing = ({ score, size = 96 }) => {
         <p className="text-lg font-bold" style={{ color }}>
           {label}
         </p>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{score >= 80 ? "Shortlist hone ke chances achhe hain!" : "Neeche diye suggestions follow karo."}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{score >= 80 ? "Great chances of getting shortlisted!" : "Follow the suggestions below."}</p>
       </div>
     </div>
   );
@@ -34,7 +34,7 @@ const AtsPanel = ({ resume, jobDescription, setJobDescription, onAddSkill }) => 
 
   return (
     <div className="space-y-6">
-      <SectionHeader title="ATS check" subtitle="Resume kitna ATS-friendly hai — live update hota hai" />
+      <SectionHeader title="ATS check" subtitle="How ATS-friendly your resume is — updates live" />
       <div className="card p-5">
         <ScoreRing score={report.score} />
         <div className="mt-4 grid grid-cols-2 gap-3 text-center">
@@ -60,9 +60,9 @@ const AtsPanel = ({ resume, jobDescription, setJobDescription, onAddSkill }) => 
           className="input"
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
-          placeholder="Job posting ka poora text yahan paste karo — hum important keywords nikaal ke match karenge."
+          placeholder="Paste the full job posting here — we'll extract the key terms and match them against your resume."
         />
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Ye sirf aapke browser me rehta hai, save nahi hota.</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Stays in your browser only — it is never saved.</p>
       </div>
 
       {report.keywordScore !== null && (
@@ -70,7 +70,7 @@ const AtsPanel = ({ resume, jobDescription, setJobDescription, onAddSkill }) => 
           <div>
             <p className="label">Missing keywords ({report.missing.length})</p>
             {report.missing.length === 0 ? (
-              <p className="text-sm text-brand-700 dark:text-brand-300">Sab keywords mil gaye 🎉</p>
+              <p className="text-sm text-brand-700 dark:text-brand-300">All keywords matched 🎉</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {report.missing.map((k) => (
@@ -85,7 +85,7 @@ const AtsPanel = ({ resume, jobDescription, setJobDescription, onAddSkill }) => 
                 ))}
               </div>
             )}
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">+ dabane se skill add hoti hai. Sach me aati ho tabhi add karo — summary/bullets me bhi use karo.</p>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Tap + to add a keyword to your skills. Only add skills you really have — and use them in your summary and bullets too.</p>
           </div>
           <div>
             <p className="label">Matched keywords ({report.matched.length})</p>

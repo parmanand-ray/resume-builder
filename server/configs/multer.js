@@ -9,7 +9,7 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     if (ALLOWED.includes(file.mimetype)) return cb(null, true);
-    const err = new Error("Sirf JPG, PNG ya WEBP image upload kar sakte ho");
+    const err = new Error("Only JPG, PNG or WEBP images can be uploaded");
     err.status = 400;
     cb(err);
   },

@@ -127,19 +127,19 @@ const Dashboard = () => {
 
   const uploadResume = async (e) => {
     e.preventDefault();
-    if (!file) return toast.error("Pehle PDF file chuno");
+    if (!file) return toast.error("Choose a PDF file first");
     setBusy(true);
     try {
       // pdf.js heavy hai — sirf zarurat pe load (lazy import)
       const { extractTextFromPDF } = await import("../utils/pdfParser");
       const resumeText = await extractTextFromPDF(file);
       const { data } = await api.post("/api/ai/upload-resume", { title: title.trim(), resumeText });
-      toast.success(data.message || "Resume import ho gaya");
+      toast.success(data.message || "Resume imported");
       setBusy(false);
       closeModal();
       navigate(`/app/builder/${data.resumeId}`);
     } catch (error) {
-      toast.error(error?.response ? errorMessage(error) : error.message || "PDF padh nahi paaye");
+      toast.error(error?.response ? errorMessage(error) : error.message || "Could not read this PDF");
       setBusy(false);
     }
   };
@@ -152,7 +152,7 @@ const Dashboard = () => {
       await api.put("/api/resumes/update", { resumeId: target._id, resumeData: { title: newTitle } });
       // Bug fix: pehle map me galti se title string return ho raha tha
       setAllResumes((list) => list.map((r) => (r._id === target._id ? { ...r, title: newTitle, updatedAt: new Date().toISOString() } : r)));
-      toast.success("Title update ho gaya");
+      toast.success("Title updated");
       setBusy(false);
       closeModal();
     } catch (error) {
@@ -166,7 +166,7 @@ const Dashboard = () => {
     try {
       await api.delete(`/api/resumes/delete/${target._id}`);
       setAllResumes((list) => list.filter((r) => r._id !== target._id));
-      toast.success("Resume delete ho gaya");
+      toast.success("Resume deleted");
       setBusy(false);
       closeModal();
     } catch (error) {
@@ -176,11 +176,11 @@ const Dashboard = () => {
   };
 
   const duplicateResume = async (resume) => {
-    const t = toast.loading("Copy bana rahe hain...");
+    const t = toast.loading("Creating a copy...");
     try {
       const { data } = await api.post(`/api/resumes/duplicate/${resume._id}`);
       setAllResumes((list) => [normalizeResume(data.resume), ...list]);
-      toast.success("Copy ban gayi", { id: t });
+      toast.success("Copy created", { id: t });
     } catch (error) {
       toast.error(errorMessage(error), { id: t });
     }
@@ -190,7 +190,7 @@ const Dashboard = () => {
     const url = `${window.location.origin}/view/${resume._id}`;
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Public link copy ho gaya");
+      toast.success("Public link copied");
     } catch {
       toast(url);
     }
@@ -212,7 +212,7 @@ const Dashboard = () => {
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Hi {firstName} 👋</h1>
-          <p className="mt-1 text-slate-500 dark:text-slate-400">Apne resumes manage karo ya naya shuru karo.</p>
+          <p className="mt-1 text-slate-500 dark:text-slate-400">Manage your resumes or start a new one.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-secondary flex-1 sm:flex-none" onClick={() => setModal("upload")}>
@@ -272,8 +272,8 @@ const Dashboard = () => {
         {status === "error" && (
           <EmptyState
             icon={WifiOff}
-            title="Resumes load nahi ho paaye"
-            text="Server se connect nahi ho paaya. Internet check karke dobara try karo."
+            title="Couldn't load your resumes"
+            text="We couldn't reach the server. Check your connection and try again."
             action={
               <button type="button" className="btn btn-secondary" onClick={loadAllResumes}>
                 <RefreshCw className="size-4" /> Retry
@@ -285,8 +285,8 @@ const Dashboard = () => {
         {status === "ready" && allResumes.length === 0 && (
           <EmptyState
             icon={FileText}
-            title="Abhi koi resume nahi hai"
-            text="Naya resume banao ya apna purana PDF import karo — 15 minute me ready."
+            title="No resumes yet"
+            text="Create a new resume or import an existing PDF — ready in 15 minutes."
             action={
               <button type="button" className="btn btn-primary" onClick={() => setModal("create")}>
                 <FilePlus2 className="size-4" /> Create your first resume
@@ -295,7 +295,7 @@ const Dashboard = () => {
           />
         )}
 
-        {status === "ready" && allResumes.length > 0 && visible.length === 0 && <EmptyState icon={Search} title="Koi match nahi mila" text={`"${query}" se koi resume nahi mila.`} />}
+        {status === "ready" && allResumes.length > 0 && visible.length === 0 && <EmptyState icon={Search} title="No matches" text={`No resumes match "${query}".`} />}
 
         {status === "ready" && visible.length > 0 && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -358,7 +358,7 @@ const Dashboard = () => {
       </div>
 
       {/* ---------- Modals ---------- */}
-      <Modal open={modal === "create"} onClose={closeModal} title="Create a new resume" description="Ek naam do — jaise company ya role ka naam. Baad me badal sakte ho.">
+      <Modal open={modal === "create"} onClose={closeModal} title="Create a new resume" description="Give it a name — like the company or role. You can change it later.">
         <form onSubmit={createResume} className="space-y-4">
           <div>
             <label htmlFor="new-title" className="label">
@@ -372,7 +372,7 @@ const Dashboard = () => {
         </form>
       </Modal>
 
-      <Modal open={modal === "upload"} onClose={closeModal} title="Import an existing resume" description={aiEnabled ? "AI aapke PDF se saari details nikaal ke resume bana dega." : "AI configured nahi hai — basic import hoga (naam, contact, skills, summary). Baaki aap bhar lena."}>
+      <Modal open={modal === "upload"} onClose={closeModal} title="Import an existing resume" description={aiEnabled ? "AI will extract the details from your PDF and build the resume for you." : "AI is not configured — we'll do a basic import (name, contact, skills, summary). You can fill in the rest."}>
         <form onSubmit={uploadResume} className="space-y-4">
           <div>
             <label htmlFor="upload-title" className="label">
@@ -402,8 +402,8 @@ const Dashboard = () => {
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (!f) return;
-              if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return toast.error("Sirf PDF file chalegi");
-              if (f.size > MAX_PDF_MB * 1024 * 1024) return toast.error(`File ${MAX_PDF_MB}MB se chhoti honi chahiye`);
+              if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return toast.error("Only PDF files are supported");
+              if (f.size > MAX_PDF_MB * 1024 * 1024) return toast.error(`File must be smaller than ${MAX_PDF_MB}MB`);
               setFile(f);
             }}
           />
@@ -422,7 +422,7 @@ const Dashboard = () => {
         </form>
       </Modal>
 
-      <Modal open={modal === "delete"} onClose={closeModal} title="Delete this resume?" description={`"${target?.title}" hamesha ke liye delete ho jayega. Ye undo nahi hoga.`}>
+      <Modal open={modal === "delete"} onClose={closeModal} title="Delete this resume?" description={`"${target?.title}" will be permanently deleted. This can't be undone.`}>
         <div className="flex gap-2">
           <button type="button" className="btn btn-secondary flex-1" onClick={closeModal} disabled={busy}>
             Cancel

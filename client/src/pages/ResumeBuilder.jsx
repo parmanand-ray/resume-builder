@@ -23,6 +23,7 @@ import {
   PenLine,
   Share2,
   Sparkles,
+  Award,
   User,
 } from "lucide-react";
 import api, { errorMessage } from "../configs/api";
@@ -35,6 +36,7 @@ import ExperienceForm from "../components/builder/ExperienceForm";
 import EducationForm from "../components/builder/EducationForm";
 import ProjectForm from "../components/builder/ProjectForm";
 import SkillsForm from "../components/builder/SkillsForm";
+import CertificationsForm from "../components/builder/CertificationsForm";
 import DesignPanel from "../components/builder/DesignPanel";
 import AtsPanel from "../components/builder/AtsPanel";
 import { analyzeResume, scoreTone } from "../lib/ats";
@@ -46,6 +48,7 @@ const SECTIONS = [
   { id: "experience", name: "Experience", icon: Briefcase },
   { id: "education", name: "Education", icon: GraduationCap },
   { id: "projects", name: "Projects", icon: FolderGit2 },
+  { id: "certifications", name: "Certifications", icon: Award },
   { id: "skills", name: "Skills", icon: Sparkles },
 ];
 
@@ -146,7 +149,7 @@ const ResumeBuilder = () => {
         if (!silent) toast.success("Saved");
       } catch (error) {
         setSaveState("error");
-        toast.error(errorMessage(error, "Save nahi ho paaya"), { id: "save-error" });
+        toast.error(errorMessage(error, "Couldn't save your changes"), { id: "save-error" });
       } finally {
         saving.current = false;
       }
@@ -228,14 +231,14 @@ const ResumeBuilder = () => {
       patch({ public: next });
       // Isse lastSaved bhi update karo taaki autosave dobara na chale
       lastSaved.current = JSON.stringify(toPayload({ ...resume, public: next }));
-      toast.success(next ? "Resume ab public hai — link share kar sakte ho" : "Resume private ho gaya");
+      toast.success(next ? "Your resume is now public — you can share the link" : "Your resume is now private");
     } catch (error) {
       toast.error(errorMessage(error));
     }
   };
 
   const share = async () => {
-    if (!resume.public) return toast("Pehle resume ko Public karo, tabhi link kaam karega", { icon: "🔒" });
+    if (!resume.public) return toast("Make the resume public first so the link works", { icon: "🔒" });
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ title: resume.title, url: publicUrl });
@@ -246,7 +249,7 @@ const ResumeBuilder = () => {
     }
     try {
       await navigator.clipboard.writeText(publicUrl);
-      toast.success("Public link copy ho gaya");
+      toast.success("Public link copied");
     } catch {
       toast(publicUrl, { duration: 6000 });
     }
@@ -258,7 +261,7 @@ const ResumeBuilder = () => {
     const name = (resume.personal_info.full_name || resume.title || "Resume").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
     const prevTitle = document.title;
     document.title = `${name}_Resume`;
-    toast("Print dialog me “Save as PDF” chuno", { icon: "📄", id: "pdf-hint" });
+    toast("Choose “Save as PDF” in the print dialog", { icon: "📄", id: "pdf-hint" });
     setTimeout(() => {
       window.print();
       document.title = prevTitle;
@@ -274,8 +277,8 @@ const ResumeBuilder = () => {
       <main className="mx-auto max-w-lg px-4 py-16">
         <EmptyState
           icon={loadState === "error" ? CloudOff : FileText}
-          title={loadState === "error" ? "Resume load nahi ho paaya" : "Resume nahi mila"}
-          text={loadState === "error" ? "Server se connect nahi ho paaya." : "Ye resume delete ho gaya hai ya aapka nahi hai."}
+          title={loadState === "error" ? "Couldn't load this resume" : "Resume not found"}
+          text={loadState === "error" ? "We couldn't reach the server." : "This resume was deleted or doesn't belong to you."}
           action={
             <div className="flex gap-2">
               {loadState === "error" && (
@@ -407,6 +410,7 @@ const ResumeBuilder = () => {
                 {section.id === "experience" && <ExperienceForm data={resume.experience} onChange={(experience) => patch({ experience })} />}
                 {section.id === "education" && <EducationForm data={resume.education} onChange={(education) => patch({ education })} />}
                 {section.id === "projects" && <ProjectForm data={resume.projects} onChange={(projects) => patch({ projects })} />}
+                {section.id === "certifications" && <CertificationsForm data={resume.certifications} onChange={(certifications) => patch({ certifications })} />}
                 {section.id === "skills" && <SkillsForm data={resume.skills} onChange={(skills) => patch({ skills })} />}
 
                 <div className="mt-8 flex items-center justify-between gap-2 border-t border-slate-100 pt-5 dark:border-slate-800">
@@ -436,7 +440,7 @@ const ResumeBuilder = () => {
                 setJobDescription={setJobDescription}
                 onAddSkill={(k) => {
                   if (!resume.skills.some((s) => s.toLowerCase() === k.toLowerCase())) patch({ skills: [...resume.skills, k] });
-                  toast.success(`"${k}" skills me add ho gaya`);
+                  toast.success(`Added "${k}" to skills`);
                 }}
               />
             )}

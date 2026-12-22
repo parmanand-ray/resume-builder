@@ -16,15 +16,15 @@ const ProjectForm = ({ data = [], onChange }) => {
 
   return (
     <div className="space-y-4">
-      <SectionHeader title="Projects" subtitle="Freshers ke liye sabse important section" action={data.length > 0 && addBtn} />
+      <SectionHeader title="Projects" subtitle="The most important section for freshers" action={data.length > 0 && addBtn} />
       {data.length === 0 ? (
-        <EmptyState icon={FolderGit2} title="No projects added yet" text="College, personal ya open-source projects add karo." action={addBtn} />
+        <EmptyState icon={FolderGit2} title="No projects added yet" text="Add college, personal or open-source projects." action={addBtn} />
       ) : (
         data.map((p, i) => (
           <ItemCard key={i} index={i} count={data.length} onMove={ops.move} onRemove={ops.remove} title={p.name || `Project #${i + 1}`} subtitle={p.type}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Project name" id={`pr-name-${i}`}>
-                <input id={`pr-name-${i}`} className="input" value={p.name || ""} onChange={(e) => ops.update(i, "name", e.target.value)} placeholder="ShopSphere" />
+                <input id={`pr-name-${i}`} className="input" value={p.name || ""} onChange={(e) => ops.update(i, "name", e.target.value)} placeholder="Project name" />
               </Field>
               <Field label="Type / stack" id={`pr-type-${i}`}>
                 <input id={`pr-type-${i}`} className="input" value={p.type || ""} onChange={(e) => ops.update(i, "type", e.target.value)} placeholder="MERN · E-commerce" />

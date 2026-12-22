@@ -1,6 +1,6 @@
 // ATS Pro template (NEW) — bilkul plain single column, standard headings, koi icon/table nahi.
 // ATS software (Workday, Greenhouse etc.) ise sabse aasani se parse karte hain.
-import { dateRange, prettyUrl, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, prettyUrl, toBullets } from "../../../lib/resumeUtils";
 import { orderedSections } from "./helpers";
 
 const Heading = ({ children, color }) => (
@@ -80,6 +80,20 @@ const AtsTemplate = ({ data, accentColor }) => {
             <p className="shrink-0">{dateRange("", edu.graduation_date)}</p>
           </div>
         ))}
+      </section>
+    ),
+    certifications: () => (
+      <section key="certifications">
+        <Heading color={accentColor}>Certifications</Heading>
+        <ul className="list-disc pl-5 text-[13px] leading-snug">
+          {data.certifications.map((c, i) => (
+            <li key={i}>
+              <b>{c.name}</b>
+              {c.issuer && `, ${c.issuer}`}
+              {c.date && ` (${formatDate(c.date)})`}
+            </li>
+          ))}
+        </ul>
       </section>
     ),
     skills: () => (

@@ -8,7 +8,7 @@ const protect = (req, res, next) => {
   const authHeader = req.headers.authorization || "";
 
   if (!authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "Login required — token nahi mila" });
+    return res.status(401).json({ message: "Please log in to continue" });
   }
 
   const token = authHeader.slice(7).trim();
@@ -23,9 +23,9 @@ const protect = (req, res, next) => {
     next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {
-      return res.status(401).json({ message: "Session expire ho gaya, dobara login karo" });
+      return res.status(401).json({ message: "Your session has expired. Please log in again." });
     }
-    return res.status(401).json({ message: "Invalid token, dobara login karo" });
+    return res.status(401).json({ message: "Invalid session. Please log in again." });
   }
 };
 

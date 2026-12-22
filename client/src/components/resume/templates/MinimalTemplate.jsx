@@ -1,5 +1,5 @@
 // Minimal template — light typography, bahut saara white space, left-aligned labels.
-import { dateRange, toBullets } from "../../../lib/resumeUtils";
+import { dateRange, formatDate, toBullets } from "../../../lib/resumeUtils";
 import { contactItems, orderedSections } from "./helpers";
 import { MaybeLink } from "./shared";
 
@@ -74,6 +74,21 @@ const MinimalTemplate = ({ data, accentColor }) => {
                 </p>
               </div>
               <span className="shrink-0 text-[12px] font-light text-gray-500">{dateRange("", edu.graduation_date)}</span>
+            </div>
+          ))}
+        </div>
+      </Row>
+    ),
+    certifications: () => (
+      <Row key="certifications" label="Certifications" color={accentColor}>
+        <div className="space-y-1.5">
+          {data.certifications.map((c, i) => (
+            <div key={i} className="resume-entry flex items-baseline justify-between gap-4 text-[13px]">
+              <p className="text-gray-800">
+                <MaybeLink href={c.link}>{c.name}</MaybeLink>
+                {c.issuer && <span className="font-light text-gray-500"> · {c.issuer}</span>}
+              </p>
+              <span className="shrink-0 text-[12px] font-light text-gray-500">{formatDate(c.date)}</span>
             </div>
           ))}
         </div>

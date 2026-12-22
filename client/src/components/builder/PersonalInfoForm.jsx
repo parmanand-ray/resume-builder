@@ -6,11 +6,11 @@ import { SectionHeader } from "./FormKit";
 import { imageSrc } from "../resume/templates/helpers";
 
 const FIELDS = [
-  { key: "full_name", label: "Full name", icon: User, type: "text", placeholder: "Aarav Sharma", autoComplete: "name" },
+  { key: "full_name", label: "Full name", icon: User, type: "text", placeholder: "Your full name", autoComplete: "name" },
   { key: "profession", label: "Job title", icon: BriefcaseBusiness, type: "text", placeholder: "Full Stack Developer", autoComplete: "organization-title" },
   { key: "email", label: "Email", icon: Mail, type: "email", placeholder: "you@example.com", autoComplete: "email" },
   { key: "phone", label: "Phone", icon: Phone, type: "tel", placeholder: "+91 98765 43210", autoComplete: "tel" },
-  { key: "location", label: "Location", icon: MapPin, type: "text", placeholder: "Bengaluru, India", autoComplete: "address-level2" },
+  { key: "location", label: "Location", icon: MapPin, type: "text", placeholder: "City, Country", autoComplete: "address-level2" },
   { key: "linkedin", label: "LinkedIn", icon: Link2, type: "text", placeholder: "linkedin.com/in/username" },
   { key: "website", label: "Website / GitHub", icon: Globe, type: "text", placeholder: "github.com/username" },
 ];
@@ -26,14 +26,14 @@ const PersonalInfoForm = ({ data, onChange, removeBackground, setRemoveBackgroun
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast.error("Sirf JPG, PNG ya WEBP image");
-    if (file.size > MAX_IMG_MB * 1024 * 1024) return toast.error(`Image ${MAX_IMG_MB}MB se chhoti honi chahiye`);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast.error("Only JPG, PNG or WEBP images are allowed");
+    if (file.size > MAX_IMG_MB * 1024 * 1024) return toast.error(`Image must be smaller than ${MAX_IMG_MB}MB`);
     handleChange("image", file);
   };
 
   return (
     <div>
-      <SectionHeader title="Personal information" subtitle="Recruiter aapse kaise contact kare" />
+      <SectionHeader title="Personal information" subtitle="How recruiters can reach you" />
 
       {/* Profile photo (sirf Photo template me dikhti hai) */}
       <div className="mb-5 flex items-center gap-4 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
@@ -48,7 +48,7 @@ const PersonalInfoForm = ({ data, onChange, removeBackground, setRemoveBackgroun
           <p className="text-sm font-semibold">Profile photo</p>
           {imageUploadEnabled ? (
             <>
-              <p className="text-xs text-slate-500 dark:text-slate-400">JPG/PNG/WEBP, max {MAX_IMG_MB}MB. Photo template me dikhegi.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">JPG/PNG/WEBP, max {MAX_IMG_MB}MB. Shown in the Photo template.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <label className="btn btn-sm btn-secondary cursor-pointer">
                   {src ? "Change" : "Upload"}
@@ -69,7 +69,7 @@ const PersonalInfoForm = ({ data, onChange, removeBackground, setRemoveBackgroun
             </>
           ) : (
             <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-              Photo upload abhi available nahi hai (server pe ImageKit configured nahi). Photo template initials dikhayega.
+              Photo upload is not available right now (image storage is not configured). The Photo template will show your initials.
               {src && (
                 <button type="button" className="ml-1 font-semibold underline" onClick={() => handleChange("image", "")}>
                   Remove current photo

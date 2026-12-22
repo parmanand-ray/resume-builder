@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 
 // Ye constants client ke saath match hone chahiye
 export const TEMPLATES = ["classic", "modern", "minimal", "minimal-image", "executive", "ats"];
-export const SECTIONS = ["summary", "experience", "projects", "education", "skills"];
+export const SECTIONS = ["summary", "experience", "projects", "education", "certifications", "skills"];
 
 const str = (max) => ({ type: String, default: "", trim: true, maxlength: max });
 
@@ -22,7 +22,7 @@ const resumeSchema = new mongoose.Schema(
     accent_color: {
       type: String,
       default: "#0F766E",
-      match: [/^#[0-9a-fA-F]{6}$/, "Accent color #RRGGBB format me hona chahiye"],
+      match: [/^#[0-9a-fA-F]{6}$/, "Accent color must be in #RRGGBB format"],
     },
     // Sections kis order me resume pe dikhein (user drag/arrow se badal sakta hai)
     section_order: {
@@ -66,6 +66,15 @@ const resumeSchema = new mongoose.Schema(
         field: str(120),
         graduation_date: str(20),
         gpa: str(20),
+      },
+    ],
+    // Certifications / courses (naam, issuer, saal ya "YYYY-MM", optional link)
+    certifications: [
+      {
+        name: str(160),
+        issuer: str(120),
+        date: str(20),
+        link: str(300),
       },
     ],
   },

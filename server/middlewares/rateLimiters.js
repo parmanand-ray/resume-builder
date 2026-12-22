@@ -9,7 +9,7 @@ export const authLimiter = rateLimit({
   limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  handler: handler("Bahut zyada login attempts — 15 minute baad try karo."),
+  handler: handler("Too many login attempts. Please try again in 15 minutes."),
 });
 
 // AI endpoints: 15 minute me max 30 request per IP
@@ -18,7 +18,7 @@ export const aiLimiter = rateLimit({
   limit: 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  handler: handler("AI limit cross ho gayi — thodi der baad try karo."),
+  handler: handler("AI usage limit reached. Please try again later."),
 });
 
 // Baaki poori API ke liye ek general limit (abuse se bachne ke liye)
@@ -27,7 +27,7 @@ export const apiLimiter = rateLimit({
   limit: 300,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  handler: handler("Bahut zyada requests — ek minute ruk kar try karo."),
+  handler: handler("Too many requests. Please wait a minute and try again."),
 });
 
 // Forgot password: 15 minute me max 5 emails per IP (email spam se bachav)
@@ -36,7 +36,7 @@ export const forgotPasswordLimiter = rateLimit({
   limit: 5,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  handler: handler("Bahut zyada password reset requests — 15 minute baad try karo."),
+  handler: handler("Too many password reset requests. Please try again in 15 minutes."),
 });
 
 // Reset link check + naya password set: 15 minute me max 20 per IP (token guessing se bachav)
@@ -45,5 +45,5 @@ export const resetPasswordLimiter = rateLimit({
   limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  handler: handler("Bahut zyada attempts — 15 minute baad try karo."),
+  handler: handler("Too many attempts. Please try again in 15 minutes."),
 });
