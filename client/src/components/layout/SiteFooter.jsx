@@ -17,7 +17,7 @@ const SiteFooter = () => (
         <ul className="mt-3 space-y-2 text-sm text-slate-500 dark:text-slate-400">
           <li><a href="/#features" className="inline-flex min-h-10 items-center hover:text-brand-600 lg:min-h-8">Features</a></li>
           <li><a href="/#templates" className="inline-flex min-h-10 items-center hover:text-brand-600 lg:min-h-8">Templates</a></li>
-          <li><a href="/#ats" className="inline-flex min-h-10 items-center hover:text-brand-600 lg:min-h-8">ATS checker</a></li>
+          <li><Link to="/ats-checker" className="inline-flex min-h-10 items-center hover:text-brand-600 lg:min-h-8">ATS checker</Link></li>
           <li><Link to="/app" className="inline-flex min-h-10 items-center hover:text-brand-600 lg:min-h-8">Dashboard</Link></li>
         </ul>
       </div>

@@ -7,6 +7,8 @@ import { hrefOf, prettyUrl } from "../../../lib/resumeUtils";
 // A4 @ 96dpi = 794 x 1123 px
 export const PAGE_WIDTH = 794;
 export const PAGE_HEIGHT = 1123;
+// Auto-fit ka target — print me page 296mm (~1118px) clip hota hai, thoda safety margin
+export const FIT_HEIGHT = 1116;
 
 // Sirf wahi sections jinme data hai, user ke order me
 export const orderedSections = (data, exclude = []) =>

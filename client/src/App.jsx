@@ -12,6 +12,7 @@ import Preview from "./pages/Preview";
 import NotFound from "./pages/NotFound";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import AtsChecker from "./pages/AtsChecker";
 import api from "./configs/api";
 import { login, logout, setLoading } from "./app/features/authSlice";
 import { setConfig } from "./app/features/configSlice";
@@ -69,6 +70,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="about-developer" element={<ParmanandPortfolio />} />
+        <Route path="ats-checker" element={<AtsChecker />} />
         <Route path="app" element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="builder/:resumeId" element={<ResumeBuilder />} />

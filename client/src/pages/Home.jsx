@@ -6,6 +6,7 @@ import {
   Download,
   Eye,
   FileSearch,
+  ShieldCheck,
   Gauge,
   LayoutTemplate,
   ListOrdered,
@@ -22,9 +23,9 @@ import { TEMPLATES } from "../lib/constants";
 import { SAMPLE_RESUME } from "../lib/sampleResume";
 
 const FEATURES = [
-  { icon: Eye, title: "Live side-by-side preview", text: "Every keystroke appears instantly on an A4 page, with page-break markers.", color: "text-sky-600 bg-sky-50 dark:bg-sky-500/10 dark:text-sky-400" },
+  { icon: Eye, title: "Live side-by-side preview", text: "Every keystroke appears instantly on an A4 page that always auto-fits to one page.", color: "text-sky-600 bg-sky-50 dark:bg-sky-500/10 dark:text-sky-400" },
   { icon: Gauge, title: "ATS score & keyword match", text: "Paste a job description and instantly see your score and missing keywords.", color: "text-brand-600 bg-brand-50 dark:bg-brand-500/10 dark:text-brand-400" },
-  { icon: LayoutTemplate, title: "6 pro templates", text: "From Classic to Executive — switch in one click, your content stays.", color: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-400" },
+  { icon: LayoutTemplate, title: "11 pro templates", text: "From Nova and Timeline to ATS Pro — switch in one click, your content stays.", color: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-400" },
   { icon: Wand2, title: "AI writing assistant", text: "Polish your summary and bullets with strong action verbs using AI.", color: "text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-500/10 dark:text-fuchsia-400" },
   { icon: ListOrdered, title: "Reorder sections", text: "Education first for freshers, Experience first for pros — you decide.", color: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400" },
   { icon: Share2, title: "Share & download", text: "Share a public link or download a text-based PDF that ATS can read.", color: "text-rose-600 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-400" },
@@ -37,7 +38,7 @@ const STEPS = [
 ];
 
 // Landing page ke liye template-wise sample accent colors
-const SHOWCASE_COLORS = ["#0F766E", "#2563EB", "#111827", "#7C3AED", "#B45309", "#334155"];
+const SHOWCASE_COLORS = ["#0F766E", "#4F46E5", "#2563EB", "#B45309", "#E11D48", "#0F766E", "#2563EB", "#111827", "#7C3AED", "#B45309", "#334155"];
 
 const Home = () => {
   return (
@@ -55,7 +56,7 @@ const Home = () => {
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
           <div className="text-center lg:text-left">
             <span className="chip border border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
-              <Sparkles className="size-3.5" /> New: ATS keyword checker + 2 templates
+              <Sparkles className="size-3.5" /> New: free ATS checker + 5 modern templates
             </span>
             <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
               Land more interviews with an{" "}
@@ -165,6 +166,7 @@ const Home = () => {
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Most resumes get filtered out by ATS. Yours won't.</h2>
             <p className="mt-4 leading-relaxed text-slate-300">
               Paste a job description — ProResume extracts the key terms, shows which ones are missing from your resume, and scores completeness with a 9-point checklist.
+              Already have a resume? Upload the PDF to our free checker — no sign-up needed.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-slate-200">
               {["Keyword match % with missing skills", "Quantified achievements & action verbs check", "Contact info, summary length and skills count checks"].map((t) => (
@@ -173,6 +175,14 @@ const Home = () => {
                 </li>
               ))}
             </ul>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/ats-checker" className="btn btn-primary px-6 py-3 text-base">
+                <FileSearch className="size-4" /> Check my resume — free
+              </Link>
+              <p className="flex items-center gap-2 text-sm text-slate-400">
+                <ShieldCheck className="size-4 shrink-0 text-brand-400" /> Processed in your browser, never uploaded
+              </p>
+            </div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
             <div className="flex items-center gap-4">

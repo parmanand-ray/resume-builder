@@ -27,8 +27,9 @@ const ModernTemplate = ({ data, accentColor }) => {
         <Heading color={accentColor}>Experience</Heading>
         <div className="space-y-4">
           {data.experience.map((exp, i) => (
-            <div key={i} className="resume-entry relative border-l-2 pl-4" style={{ borderColor: accentColor + "40" }}>
-              <span className="absolute top-1.5 -left-[5px] size-2 rounded-full" style={{ background: accentColor }} />
+            // Dot float se (absolute/relative nahi) — taaki PDF me text ka reading order sahi rahe (ATS)
+            <div key={i} className="resume-entry border-l-2 pl-4" style={{ borderColor: accentColor + "40" }}>
+              <span className="float-left mt-1.5 -ml-[calc(var(--spacing)*4_+_6px)] size-2 rounded-full" style={{ background: accentColor }} aria-hidden="true" />
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-[15px] font-semibold text-gray-900">{exp.position}</h3>
@@ -128,8 +129,8 @@ const ModernTemplate = ({ data, accentColor }) => {
     <div className="text-gray-800">
       <header className="px-12 pt-10 pb-8 text-white" style={{ background: accentColor }}>
         <h1 className="text-[34px] leading-tight font-bold tracking-tight">{pi.full_name || "Your Name"}</h1>
-        {pi.profession && <p className="mt-1 text-[15px] font-medium opacity-90">{pi.profession}</p>}
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] opacity-95">
+        {pi.profession && <p className="mt-1 text-[15px] font-medium text-white/90">{pi.profession}</p>}
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-white/95">
           {contactItems(pi).map(({ key, icon: Icon, text, href }) => (
             <MaybeLink key={key} href={href} className="inline-flex items-center gap-1.5">
               <Icon className="size-3.5" />

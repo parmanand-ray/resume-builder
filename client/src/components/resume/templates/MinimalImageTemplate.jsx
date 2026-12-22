@@ -95,7 +95,7 @@ const MinimalImageTemplate = ({ data, accentColor }) => {
   };
 
   return (
-    <div className="grid min-h-[1123px] grid-cols-[250px_1fr] text-gray-800">
+    <div className="grid resume-fill grid-cols-[250px_1fr] text-gray-800">
       <aside className="border-r border-gray-200 bg-gray-50/70 px-7 py-10">
         {src ? (
           <img src={src} alt="" className="mx-auto mb-6 size-32 rounded-full object-cover ring-4 ring-white" />

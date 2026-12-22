@@ -1,13 +1,19 @@
 // App-wide constants — templates, sections aur accent colors.
 // Note: TEMPLATES/SECTIONS ki ids server ke Resume model se match honi chahiye.
 
+// tag = chhota label (picker / landing page pe), layout = "One column" ya "Two-column"
 export const TEMPLATES = [
-  { id: "classic", name: "Classic", tag: "Timeless", description: "Centered header, serif headings — safe for every industry." },
-  { id: "modern", name: "Modern", tag: "Popular", description: "Bold colored header with clean sections and skill pills." },
-  { id: "minimal", name: "Minimal", tag: "Clean", description: "Lots of white space, light typography, content first." },
-  { id: "minimal-image", name: "Photo", tag: "Personal", description: "Two columns with a profile photo and sidebar." },
-  { id: "executive", name: "Executive", tag: "New", description: "Tinted sidebar for contact & skills, strong hierarchy." },
-  { id: "ats", name: "ATS Pro", tag: "New · ATS", description: "Plain single column, standard headings — parses perfectly." },
+  { id: "nova", name: "Nova", tag: "New · ATS-friendly", layout: "One column", description: "Left accent rule, bold name and crisp section lines." },
+  { id: "sidebar", name: "Sidebar", tag: "New · Two-column", layout: "Two-column", description: "Skills, education and certifications in a tinted side column." },
+  { id: "compact", name: "Compact Tech", tag: "New · Dense", layout: "One column", description: "Tight, developer-focused layout with a monospace tech stack." },
+  { id: "elegant", name: "Elegant", tag: "New · Serif", layout: "One column", description: "Serif headings and a centered header for a refined look." },
+  { id: "timeline", name: "Timeline", tag: "New · Timeline", layout: "One column", description: "Experience and education on a clean vertical timeline." },
+  { id: "classic", name: "Classic", tag: "Timeless", layout: "One column", description: "Centered header, serif headings — safe for every industry." },
+  { id: "modern", name: "Modern", tag: "Popular", layout: "One column", description: "Bold colored header with clean sections and skill pills." },
+  { id: "minimal", name: "Minimal", tag: "Clean", layout: "One column", description: "Lots of white space, light typography, content first." },
+  { id: "minimal-image", name: "Photo", tag: "Two-column", layout: "Two-column", description: "Two columns with a profile photo and sidebar." },
+  { id: "executive", name: "Executive", tag: "Two-column", layout: "Two-column", description: "Tinted sidebar for contact & skills, strong hierarchy." },
+  { id: "ats", name: "ATS Pro", tag: "ATS-friendly", layout: "One column", description: "Plain single column, standard headings — parses perfectly." },
 ];
 
 export const SECTIONS = {
@@ -58,3 +64,6 @@ export const EMPTY_RESUME = {
   section_order: DEFAULT_SECTION_ORDER,
   public: false,
 };
+
+// ATS Checker -> builder import: parsed text sessionStorage me is key pe rakha jaata hai
+export const PENDING_IMPORT_KEY = "proresume:pendingImport";

@@ -2,7 +2,7 @@
 import mongoose from "mongoose";
 
 // Ye constants client ke saath match hone chahiye
-export const TEMPLATES = ["classic", "modern", "minimal", "minimal-image", "executive", "ats"];
+export const TEMPLATES = ["classic", "modern", "minimal", "minimal-image", "executive", "ats", "nova", "sidebar", "compact", "elegant", "timeline"];
 export const SECTIONS = ["summary", "experience", "projects", "education", "certifications", "skills"];
 
 const str = (max) => ({ type: String, default: "", trim: true, maxlength: max });

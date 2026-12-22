@@ -9,7 +9,7 @@ import ThemeToggle from "../ui/ThemeToggle";
 const LINKS = [
   { href: "/#features", label: "Features" },
   { href: "/#templates", label: "Templates" },
-  { href: "/#ats", label: "ATS Check" },
+  { href: "/ats-checker", label: "ATS Checker" },
   { href: "/#how", label: "How it works" },
 ];
 
@@ -24,9 +24,16 @@ const PublicNavbar = () => {
         <ul className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-                {l.label}
-              </a>
+              {/* Hash links <a> se (landing ke sections), routes <Link> se */}
+              {l.href.startsWith("/#") ? (
+                <a href={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
+                  {l.label}
+                </a>
+              ) : (
+                <Link to={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
+                  {l.label}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -54,9 +61,9 @@ const PublicNavbar = () => {
       {open && (
         <div className="border-t border-slate-200 px-4 py-3 lg:hidden dark:border-slate-800">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            <Link key={l.href} to={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
               {l.label}
-            </a>
+            </Link>
           ))}
           {!user && (
             <Link to="/app?state=login" className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">

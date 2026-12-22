@@ -85,7 +85,7 @@ const ExecutiveTemplate = ({ data, accentColor }) => {
   };
 
   return (
-    <div className="grid min-h-[1123px] grid-cols-[1fr_240px] text-gray-800">
+    <div className="grid resume-fill grid-cols-[1fr_240px] text-gray-800">
       <main className="px-11 py-10">
         <header className="mb-7">
           <h1 className="text-[36px] leading-[1.05] font-extrabold tracking-tight text-gray-900">{pi.full_name || "Your Name"}</h1>

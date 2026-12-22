@@ -39,6 +39,7 @@ import SkillsForm from "../components/builder/SkillsForm";
 import CertificationsForm from "../components/builder/CertificationsForm";
 import DesignPanel from "../components/builder/DesignPanel";
 import AtsPanel from "../components/builder/AtsPanel";
+import PageFitMeter from "../components/builder/PageFitMeter";
 import { analyzeResume, scoreTone } from "../lib/ats";
 import { normalizeResume } from "../lib/resumeUtils";
 
@@ -78,6 +79,7 @@ const ResumeBuilder = () => {
   const [tab, setTab] = useState("content");
   const [sectionIndex, setSectionIndex] = useState(0);
   const [mobileView, setMobileView] = useState("edit"); // edit | preview (sirf < lg)
+  const [pageFit, setPageFit] = useState(null); // one-page auto-fit ki report (live preview se)
   const [removeBackground, setRemoveBackground] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
 
@@ -308,7 +310,7 @@ const ResumeBuilder = () => {
 
   return (
     <div className="pb-24 lg:pb-10">
-      <PrintResume data={resume} />
+      <PrintResume data={resume} onFit={setPageFit} />
 
       {/* ---------- Top toolbar ---------- */}
       {/* Landscape phones (kam height) pe toolbar sticky nahi, taaki form ke liye jagah bache */}
@@ -454,11 +456,12 @@ const ResumeBuilder = () => {
               <p className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
                 <Eye className="size-4" /> Live preview
               </p>
-              <p className="text-xs text-slate-400">A4 · dashed line = page break</p>
+              <p className="text-xs text-slate-400">A4 · always one page</p>
             </div>
-            <div className="rounded-2xl bg-slate-200/70 p-2 sm:p-4 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto dark:bg-slate-900">
+            <PageFitMeter fit={pageFit} resume={resume} />
+            <div className="rounded-2xl bg-slate-200/70 p-2 sm:p-4 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto dark:bg-slate-900">
               <div className="mx-auto max-w-[794px] overflow-hidden rounded shadow-xl ring-1 ring-black/5">
-                <ScaledResume data={resume} showPageBreaks />
+                <ScaledResume data={resume} />
               </div>
             </div>
           </div>

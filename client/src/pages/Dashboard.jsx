@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import {
   Copy,
   FilePlus2,
+  FileSearch,
   FileText,
   Globe,
   Lock,
@@ -20,9 +21,9 @@ import {
 import api, { errorMessage } from "../configs/api";
 import Modal from "../components/ui/Modal";
 import EmptyState from "../components/ui/EmptyState";
-import { Spinner } from "../components/ui/Loader";
+import Loader, { Spinner } from "../components/ui/Loader";
 import { ScaledResume } from "../components/resume/ResumePreview";
-import { TEMPLATES } from "../lib/constants";
+import { PENDING_IMPORT_KEY, TEMPLATES } from "../lib/constants";
 import { normalizeResume } from "../lib/resumeUtils";
 
 const MAX_PDF_MB = 5;
@@ -110,6 +111,32 @@ const Dashboard = () => {
   useEffect(() => {
     loadAllResumes();
   }, [loadAllResumes]);
+
+  // ATS Checker se "Fix it in the builder" — parsed text yahan import hota hai (login ke baad bhi chalta hai)
+  const [importing, setImporting] = useState(false);
+  useEffect(() => {
+    const raw = sessionStorage.getItem(PENDING_IMPORT_KEY);
+    if (!raw) return;
+    sessionStorage.removeItem(PENDING_IMPORT_KEY);
+    let pending;
+    try {
+      pending = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!pending?.text) return;
+    setImporting(true);
+    api
+      .post("/api/ai/upload-resume", { title: pending.title || "Imported resume", resumeText: pending.text })
+      .then(({ data }) => {
+        toast.success("Resume imported — now apply the ATS suggestions");
+        navigate(`/app/builder/${data.resumeId}`, { replace: true });
+      })
+      .catch((error) => {
+        toast.error(errorMessage(error));
+        setImporting(false);
+      });
+  }, [navigate]);
 
   const createResume = async (e) => {
     e.preventDefault();
@@ -206,6 +233,8 @@ const Dashboard = () => {
   const publicCount = allResumes.filter((r) => r.public).length;
   const firstName = user?.name?.split(" ")[0] || "there";
 
+  if (importing) return <Loader label="Importing your resume into the builder..." />;
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Header */}
@@ -215,6 +244,9 @@ const Dashboard = () => {
           <p className="mt-1 text-slate-500 dark:text-slate-400">Manage your resumes or start a new one.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-secondary flex-1 sm:flex-none" onClick={() => navigate("/ats-checker")}>
+            <FileSearch className="size-4" /> ATS checker
+          </button>
           <button type="button" className="btn btn-secondary flex-1 sm:flex-none" onClick={() => setModal("upload")}>
             <UploadCloud className="size-4" /> Import PDF
           </button>
